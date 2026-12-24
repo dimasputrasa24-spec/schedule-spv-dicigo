@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dicigo Operasional — Schedule SPV Area</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            tealcorp: {
+              dark: '#0f4c5c',
+              mid: '#1b7a8c',
+              light: '#2a9d8f',
+              soft: '#e6f4f1',
+            },
+            goldaccent: '#e09f3e',
+            bgsoft: '#f4f7f8',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f4f7f8;
+      color: #1e293b;
+      font-family: 'Inter', sans-serif;
+    }
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background-color: #0f4c5c;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(15, 76, 92, 0.2);
+    }
+    .kpi-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(15, 76, 92, 0.08), 0 8px 10px -6px rgba(15, 76, 92, 0.04);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white bg-tealcorp-dark transition-all duration-300">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-goldaccent"></i>
+    <span id="toast-msg">Berhasil disimpan</span>
+  </div>
+
+  <!-- Header Banner -->
+  <header class="bg-gradient-to-r from-[#0f4c5c] via-[#145e70] to-[#1b7a8c] text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0 backdrop-blur-sm">
+            <i class="fa-solid fa-clipboard-list text-2xl text-goldaccent"></i>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">
+              Dicigo Operasional — Schedule SPV Area
+            </h1>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-xs sm:text-sm text-white/85">
+              <span class="inline-flex items-center gap-1.5">
+                <i class="fa-regular fa-calendar text-goldaccent"></i>
+                <span id="header-periode">22/12/2026 - 25/12/2026</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-map-location-dot text-goldaccent"></i>
+                <span id="header-wilayah">Jabodetabek & Sekitarnya</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openSettingsModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs sm:text-sm font-medium transition cursor-pointer">
+            <i class="fa-solid fa-sliders"></i>
+            <span>Edit Info Header</span>
+          </button>
+          <button onclick="openResetModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-rose-500/80 hover:bg-rose-500 text-white text-xs sm:text-sm font-medium transition cursor-pointer">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>Reset Data</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Total Rencana Kunjungan -->
+      <div class="kpi-card bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Rencana</span>
+          <span class="w-9 h-9 rounded-xl bg-tealcorp-soft text-tealcorp-dark flex items-center justify-center">
+            <i class="fa-solid fa-route"></i>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div class="text-3xl font-extrabold text-tealcorp-dark" id="kpi-total">0</div>
+          <p class="text-xs text-slate-500 mt-1">Agenda kunjungan terjadwal</p>
+        </div>
+      </div>
+
+      <!-- Kunjungan Selesai -->
+      <div class="kpi-card bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Kunjungan Selesai</span>
+          <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i class="fa-solid fa-circle-check"></i>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div class="text-3xl font-extrabold text-emerald-600" id="kpi-selesai">0</div>
+          <p class="text-xs text-slate-500 mt-1">Tuntas dieksekusi di lapangan</p>
+        </div>
+      </div>
+
+      <!-- Persentase Realisasi -->
+      <div class="kpi-card bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Persentase Realisasi</span>
+          <span class="w-9 h-9 rounded-xl bg-amber-50 text-goldaccent flex items-center justify-center">
+            <i class="fa-solid fa-chart-line"></i>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div class="flex items-baseline gap-2">
+            <span class="text-3xl font-extrabold text-tealcorp-mid" id="kpi-persen">0%</span>
+            <span class="text-xs font-medium text-slate-400" id="kpi-ratio">(0/0)</span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2.5 mt-2.5 overflow-hidden">
+            <div id="kpi-progress-bar" class="bg-gradient-to-r from-[#0f4c5c] to-[#2a9d8f] h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total On Boarding Grand Opening -->
+      <div class="kpi-card bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">On Boarding GO</span>
+          <span class="w-9 h-9 rounded-xl bg-orange-50 text-goldaccent flex items-center justify-center">
+            <i class="fa-solid fa-rocket"></i>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div class="text-3xl font-extrabold text-goldaccent" id="kpi-onboarding">0</div>
+          <p class="text-xs text-slate-500 mt-1">Persiapan Grand Opening outlet baru</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-white rounded-2xl p-1.5 border border-slate-200/80 shadow-sm flex flex-wrap gap-1.5">
+      <button id="tab-btn-jadwal" onclick="switchTab('jadwal')" class="tab-btn active flex-1 min-w-[140px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+        <i class="fa-solid fa-calendar-days"></i>
+        <span>Jadwal Kunjungan</span>
+      </button>
+      <button id="tab-btn-outlets" onclick="switchTab('outlets')" class="tab-btn flex-1 min-w-[150px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+        <i class="fa-solid fa-list-check"></i>
+        <span>Daftar Outlet (<span id="tab-outlet-count">44</span>)</span>
+      </button>
+      <button id="tab-btn-onboarding" onclick="switchTab('onboarding')" class="tab-btn flex-1 min-w-[160px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+        <i class="fa-solid fa-store"></i>
+        <span>On Boarding Grand Opening</span>
+      </button>
+      <button id="tab-btn-wa" onclick="switchTab('wa')" class="tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+        <i class="fa-brands fa-whatsapp text-lg"></i>
+        <span>Kirim Laporan WA</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: JADWAL KUNJUNGAN -->
+    <section id="tab-jadwal" class="fade-in space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <!-- Toolbar Filter -->
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Filter SPV -->
+            <div class="relative">
+              <i class="fa-solid fa-user-tie text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <select id="filter-spv" onchange="renderSchedules()" class="pl-8 pr-7 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+                <option value="Semua">Semua SPV</option>
+                <option value="Dimas">Dimas</option>
+                <option value="Candra">Candra</option>
+              </select>
+            </div>
+            <!-- Filter Status -->
+            <div class="relative">
+              <i class="fa-solid fa-filter text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <select id="filter-status" onchange="renderSchedules()" class="pl-8 pr-7 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+                <option value="Semua">Semua Status</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Dijadwalkan">Dijadwalkan</option>
+              </select>
+            </div>
+            <!-- Search -->
+            <div class="relative flex-1 min-w-[200px]">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="search-jadwal" oninput="renderSchedules()" type="text" placeholder="Cari outlet, koridor, agenda..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            </div>
+          </div>
+
+          <button onclick="openScheduleModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-tealcorp-dark hover:bg-tealcorp-mid text-white text-sm font-semibold shadow-sm transition cursor-pointer shrink-0">
+            <i class="fa-solid fa-plus"></i>
+            <span>Tambah Jadwal</span>
+          </button>
+        </div>
+
+        <!-- Hint -->
+        <div class="px-5 py-2.5 bg-tealcorp-soft/60 border-b border-tealcorp-soft text-xs text-tealcorp-dark flex items-center gap-2">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>Tips: Klik langsung lencana status (<strong>Selesai</strong> / <strong>Dijadwalkan</strong>) untuk mengubah status dengan cepat.</span>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/80 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3.5 px-4 whitespace-nowrap">Tanggal</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">SPV Area</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">Koridor / Wilayah</th>
+                <th class="py-3.5 px-4 min-w-[160px]">Nama Outlet / Lokasi</th>
+                <th class="py-3.5 px-4 min-w-[200px]">Agenda / Fokus Kunjungan</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">PIC / Mitra</th>
+                <th class="py-3.5 px-4 text-center whitespace-nowrap">Status Eksekusi</th>
+                <th class="py-3.5 px-4 text-center whitespace-nowrap">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-tbody" class="divide-y divide-slate-100 text-sm">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div id="schedule-empty" class="hidden py-12 text-center text-slate-400">
+          <i class="fa-regular fa-calendar-xmark text-4xl mb-2 text-slate-300"></i>
+          <p class="text-sm font-medium">Tidak ada jadwal yang sesuai filter.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1.5: DAFTAR OUTLET (TRACKER KUNJUNGAN) -->
+    <section id="tab-outlets" class="hidden fade-in space-y-4">
+      <!-- Mini Summary Outlet -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Outlet</p>
+            <p class="text-2xl font-extrabold text-tealcorp-dark mt-0.5" id="outlet-stat-total">44</p>
+          </div>
+          <span class="w-10 h-10 rounded-xl bg-tealcorp-soft text-tealcorp-dark flex items-center justify-center text-lg">
+            <i class="fa-solid fa-store"></i>
+          </span>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Sudah Dikunjungi</p>
+            <p class="text-2xl font-extrabold text-emerald-600 mt-0.5" id="outlet-stat-visited">0</p>
+          </div>
+          <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-circle-check"></i>
+          </span>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Belum Dikunjungi</p>
+            <p class="text-2xl font-extrabold text-amber-600 mt-0.5" id="outlet-stat-unvisited">44</p>
+          </div>
+          <span class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-clock"></i>
+          </span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <!-- Toolbar Filter Outlet -->
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Filter Area -->
+            <div class="relative">
+              <i class="fa-solid fa-map-pin text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <select id="filter-outlet-area" onchange="renderOutlets()" class="pl-8 pr-7 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+                <option value="Semua">Semua Area</option>
+                <option value="Area Bekasi">Area Bekasi</option>
+                <option value="Area Jakarta">Area Jakarta</option>
+                <option value="Tangerang">Tangerang</option>
+                <option value="Samarinda">Samarinda</option>
+                <option value="Semarang">Semarang</option>
+                <option value="Sumedang">Sumedang</option>
+              </select>
+            </div>
+            <!-- Filter SPV -->
+            <div class="relative">
+              <i class="fa-solid fa-user-tie text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <select id="filter-outlet-spv" onchange="renderOutlets()" class="pl-8 pr-7 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+                <option value="Semua">Semua SPV</option>
+                <option value="Dimas">Dimas</option>
+                <option value="Candra">Candra</option>
+              </select>
+            </div>
+            <!-- Filter Status Kunjungan -->
+            <div class="relative">
+              <i class="fa-solid fa-filter text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <select id="filter-outlet-status" onchange="renderOutlets()" class="pl-8 pr-7 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+                <option value="Semua">Semua Status</option>
+                <option value="Belum">Belum Dikunjungi</option>
+                <option value="Sudah">Sudah Dikunjungi</option>
+              </select>
+            </div>
+            <!-- Search Outlet -->
+            <div class="relative flex-1 min-w-[180px]">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="search-outlet" oninput="renderOutlets()" type="text" placeholder="Cari nama outlet..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            </div>
+          </div>
+          <div class="text-xs text-slate-500 flex items-center gap-1.5 shrink-0">
+            <i class="fa-solid fa-circle-info text-tealcorp-mid"></i>
+            <span>Status otomatis <strong>Sudah Dikunjungi</strong> jika ada jadwal Selesai.</span>
+          </div>
+        </div>
+
+        <!-- Table Daftar Outlet -->
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/80 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3.5 px-4 whitespace-nowrap w-12 text-center">No</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">Area Outlet</th>
+                <th class="py-3.5 px-4 min-w-[200px]">Nama Outlet</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">SPV Penanggung Jawab</th>
+                <th class="py-3.5 px-4 text-center whitespace-nowrap">Status Kunjungan</th>
+                <th class="py-3.5 px-4 text-center whitespace-nowrap">Aksi Cepat</th>
+              </tr>
+            </thead>
+            <tbody id="outlet-tbody" class="divide-y divide-slate-100 text-sm">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div id="outlet-empty" class="hidden py-12 text-center text-slate-400">
+          <i class="fa-solid fa-store-slash text-4xl mb-2 text-slate-300"></i>
+          <p class="text-sm font-medium">Tidak ada outlet yang sesuai filter.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ON BOARDING GRAND OPENING -->
+    <section id="tab-onboarding" class="hidden fade-in space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-bold text-tealcorp-dark flex items-center gap-2">
+              <i class="fa-solid fa-rocket text-goldaccent"></i>
+              Jadwal On Boarding Grand Opening
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pantau hitungan mundur pembukaan outlet baru dan penanggung jawab SPV Area.</p>
+          </div>
+          <button onclick="openOnboardingModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-tealcorp-dark hover:bg-tealcorp-mid text-white text-sm font-semibold shadow-sm transition cursor-pointer shrink-0">
+            <i class="fa-solid fa-plus"></i>
+            <span>Tambah Outlet Baru</span>
+          </button>
+        </div>
+
+        <!-- Cards Grid -->
+        <div id="onboarding-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div id="onboarding-empty" class="hidden py-12 text-center text-slate-400">
+          <i class="fa-solid fa-store-slash text-4xl mb-2 text-slate-300"></i>
+          <p class="text-sm font-medium">Belum ada jadwal On Boarding Grand Opening.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KIRIM LAPORAN WA -->
+    <section id="tab-wa" class="hidden fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left Config -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+            <h2 class="text-lg font-bold text-tealcorp-dark flex items-center gap-2">
+              <i class="fa-brands fa-whatsapp text-emerald-500 text-xl"></i>
+              Konfigurasi Pesan WA
+            </h2>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Pilih Penerima Laporan</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="wa-spv-Dimas" onclick="selectWaTarget('Dimas')" class="wa-spv-btn active flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-tealcorp-dark bg-tealcorp-dark text-white font-semibold text-sm transition cursor-pointer">
+                  <i class="fa-solid fa-user-check"></i>
+                  <span>SPV Dimas</span>
+                </button>
+                <button type="button" id="wa-spv-Candra" onclick="selectWaTarget('Candra')" class="wa-spv-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-tealcorp-mid font-semibold text-sm transition cursor-pointer">
+                  <i class="fa-solid fa-user"></i>
+                  <span>SPV Candra</span>
+                </button>
+                <button type="button" id="wa-spv-GM" onclick="selectWaTarget('GM')" class="wa-spv-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-tealcorp-mid font-semibold text-sm transition cursor-pointer">
+                  <i class="fa-solid fa-user-tie"></i>
+                  <span>General Manager</span>
+                </button>
+                <button type="button" id="wa-spv-HRD" onclick="selectWaTarget('HRD')" class="wa-spv-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-tealcorp-mid font-semibold text-sm transition cursor-pointer">
+                  <i class="fa-solid fa-building-user"></i>
+                  <span>HRD</span>
+                </button>
+              </div>
+              <div class="mt-2.5 flex items-center justify-between text-xs text-slate-500">
+                <span>Nomor tujuan: <strong id="wa-target-phone" class="text-tealcorp-dark">6289605996718</strong></span>
+                <button type="button" onclick="openSettingsModal()" class="text-tealcorp-mid hover:underline font-semibold cursor-pointer">
+                  <i class="fa-solid fa-pen text-[10px]"></i> Atur Kontak
+                </button>
+              </div>
+            </div>
+
+            <div id="wa-tugas-container">
+              <label for="wa-tugas-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                Tugas Baru Minggu Ini (Bisa Diedit)
+              </label>
+              <textarea id="wa-tugas-input" oninput="updateWaTugas(this.value)" rows="4" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid leading-relaxed" placeholder="Tulis pesan atau tugas prioritas minggu ini..."></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <button onclick="copyWaMessage()" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-tealcorp-mid hover:bg-tealcorp-dark text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                <i class="fa-regular fa-copy"></i>
+                <span>Salin Pesan</span>
+              </button>
+              <button onclick="openWhatsApp()" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                <i class="fa-brands fa-whatsapp text-base"></i>
+                <span>Buka wa.me</span>
+              </button>
+            </div>
+
+            <button id="btn-fonnte-single" onclick="sendSingleViaFonnte()" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+              <i class="fa-solid fa-paper-plane text-goldaccent"></i>
+              <span>Kirim via Fonnte API</span>
+            </button>
+
+            <div class="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button onclick="sendToGMAndHRD()" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition cursor-pointer">
+                <i class="fa-solid fa-user-tie"></i>
+                <span>Kirim ke GM & HRD</span>
+              </button>
+              <button onclick="sendToAllViaFonnte()" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-tealcorp-soft hover:bg-teal-100 text-tealcorp-dark border border-teal-200 text-xs font-bold transition cursor-pointer">
+                <i class="fa-solid fa-bullhorn"></i>
+                <span>Kirim Semua (4)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Preview -->
+        <div class="lg:col-span-7">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col h-full">
+            <div class="bg-[#075e54] text-white px-5 py-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center font-bold text-sm" id="wa-avatar">D</div>
+                <div>
+                  <div class="font-semibold text-sm leading-tight" id="wa-preview-name">SPV Area - Dimas</div>
+                  <div class="text-[11px] text-white/80">Pratinjau pesan otomatis WhatsApp</div>
+                </div>
+              </div>
+              <span class="text-[11px] bg-white/15 px-2.5 py-1 rounded-full">Siap Kirim</span>
+            </div>
+            <div class="bg-[#efeae2] p-4 sm:p-5 flex-1">
+              <div class="bg-white rounded-2xl rounded-tl-sm p-4 shadow-sm max-w-2xl border border-slate-200/60">
+                <pre id="wa-preview-text" class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-slate-800 leading-relaxed"></pre>
+                <div class="text-right text-[10px] text-slate-400 mt-2 flex items-center justify-end gap-1">
+                  <span id="wa-time">11:21</span>
+                  <i class="fa-solid fa-check-double text-sky-500"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-auto py-4 text-center text-xs text-slate-400 border-t border-slate-200/70 bg-white">
+    Dicigo Operasional &copy; 2026 &mdash; Data tersimpan otomatis di browser Anda (localStorage).
+  </footer>
+
+  <!-- MODAL: TAMBAH / EDIT JADWAL -->
+  <div id="modal-schedule" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden fade-in">
+      <div class="bg-tealcorp-dark text-white px-5 py-4 flex items-center justify-between">
+        <h3 id="modal-schedule-title" class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-calendar-plus text-goldaccent"></i>
+          <span>Tambah Jadwal Kunjungan</span>
+        </h3>
+        <button onclick="closeScheduleModal()" class="text-white/80 hover:text-white cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form id="form-schedule" onsubmit="saveSchedule(event)" class="p-5 space-y-4">
+        <input type="hidden" id="sched-id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal</label>
+            <input type="date" id="sched-tanggal" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">SPV Area</label>
+            <select id="sched-spv" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+              <option value="Dimas">Dimas</option>
+              <option value="Candra">Candra</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Koridor / Wilayah</label>
+            <input type="text" id="sched-koridor" required placeholder="Contoh: Jakarta / Bekasi" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Status Eksekusi</label>
+            <select id="sched-status" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+              <option value="Dijadwalkan">Dijadwalkan</option>
+              <option value="Selesai">Selesai</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Outlet / Lokasi</label>
+          <input type="text" id="sched-lokasi" list="outlet-datalist" required placeholder="Pilih atau ketik nama outlet..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+          <datalist id="outlet-datalist"></datalist>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Agenda / Fokus Kunjungan</label>
+          <input type="text" id="sched-agenda" required placeholder="Contoh: Visit dan refreshment web" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">PIC / Mitra Ditemui</label>
+          <input type="text" id="sched-pic" placeholder="Contoh: Leader Outlet/Crew staff" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeScheduleModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 cursor-pointer">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-tealcorp-dark hover:bg-tealcorp-mid text-white text-sm font-semibold shadow-sm cursor-pointer">Simpan Jadwal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH / EDIT ON BOARDING -->
+  <div id="modal-onboarding" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden fade-in">
+      <div class="bg-tealcorp-dark text-white px-5 py-4 flex items-center justify-between">
+        <h3 id="modal-ob-title" class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-store text-goldaccent"></i>
+          <span>Tambah Outlet Grand Opening</span>
+        </h3>
+        <button onclick="closeOnboardingModal()" class="text-white/80 hover:text-white cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form id="form-onboarding" onsubmit="saveOnboarding(event)" class="p-5 space-y-4">
+        <input type="hidden" id="ob-id">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Outlet Baru</label>
+          <input type="text" id="ob-outlet" required placeholder="Contoh: Dicigo Setia Darma" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">SPV Area</label>
+            <select id="ob-spv" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+              <option value="Dimas">Dimas</option>
+              <option value="Candra">Candra</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Grand Opening</label>
+            <input type="date" id="ob-tanggal" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeOnboardingModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 cursor-pointer">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-tealcorp-dark hover:bg-tealcorp-mid text-white text-sm font-semibold shadow-sm cursor-pointer">Simpan Outlet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT INFO HEADER & NOMOR WA -->
+  <div id="modal-settings" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden fade-in max-h-[90vh] flex flex-col">
+      <div class="bg-tealcorp-dark text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-sliders text-goldaccent"></i>
+          <span>Pengaturan Header, Kontak WA & Fonnte API</span>
+        </h3>
+        <button onclick="closeSettingsModal()" class="text-white/80 hover:text-white cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form id="form-settings" onsubmit="saveSettings(event)" class="p-5 space-y-4 overflow-y-auto custom-scrollbar">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Periode Jadwal</label>
+            <input type="text" id="set-periode" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Wilayah Operasional</label>
+            <input type="text" id="set-wilayah" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+          </div>
+        </div>
+        <div class="pt-2 border-t border-slate-100">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Kontak SPV Area</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">No. WA Dimas</label>
+              <input type="text" id="set-wa-dimas" required placeholder="628xxxxxxxxxx" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">No. WA Candra</label>
+              <input type="text" id="set-wa-candra" required placeholder="628xxxxxxxxxx" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            </div>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-slate-100">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Kontak Manajemen (GM & HRD)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Sapaan / Nama GM</label>
+              <input type="text" id="set-nama-gm" placeholder="Bapak/Ibu General Manager" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">No. WA General Manager</label>
+              <input type="text" id="set-wa-gm" placeholder="628xxxxxxxxxx" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Sapaan / Nama HRD</label>
+              <input type="text" id="set-nama-hrd" placeholder="Bapak/Ibu HRD" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">No. WA HRD</label>
+              <input type="text" id="set-wa-hrd" placeholder="628xxxxxxxxxx" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            </div>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-slate-100">
+          <label class="block text-xs font-bold text-slate-600 mb-1">Token Fonnte API</label>
+          <input type="text" id="set-fonnte-token" placeholder="Masukkan token Fonnte" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 cursor-pointer">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-tealcorp-dark hover:bg-tealcorp-mid text-white text-sm font-semibold shadow-sm cursor-pointer">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: KONFIRMASI RESET DATA -->
+  <div id="modal-reset" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden fade-in p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 mx-auto flex items-center justify-center text-xl">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <div>
+        <h3 class="font-bold text-slate-800 text-lg">Reset ke Data Awal?</h3>
+        <p class="text-sm text-slate-500 mt-1">Semua perubahan lokal akan dihapus dan dikembalikan ke jadwal awal.</p>
+      </div>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 cursor-pointer">Batal</button>
+        <button onclick="confirmResetData()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold cursor-pointer">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Key penyimpanan localStorage
+    const STORAGE_KEY = 'dicigo_operasional_spv_v1';
+
+    // Data awal sesuai permintaan
+    const DEFAULT_STATE = {
+      settings: {
+        periode: '22/12/2026 - 25/12/2026',
+        wilayah: 'Jabodetabek & Sekitarnya',
+        fonnteToken: 'Vp8zmLTAM6Gs8wkS3orH',
+        nomorSPV: {
+          Dimas: '6289605996718',
+          Candra: '6287856827253',
+          GM: '',
+          HRD: ''
+        },
+        namaPenerima: {
+          GM: 'Bapak/Ibu General Manager',
+          HRD: 'Bapak/Ibu HRD'
+        }
+      },
+      tugasMingguIni: {
+        Dimas: 'Selamat pagi SPV Area! Minggu ini banyak agenda penting yang perlu kita tuntaskan bersama. Mari jalankan tiap jadwal sesuai rencana, pastikan update progres tepat waktu, dan selesaikan prioritas hingga tuntas. Cek selalu Daily Harian kamu ya',
+        Candra: 'Selamat pagi SPV Area! Minggu ini banyak agenda penting yang perlu kita tuntaskan bersama. Mari jalankan tiap jadwal sesuai rencana, pastikan update progres tepat waktu, dan selesaikan prioritas hingga tuntas. Cek selalu Daily Harian kamu ya'
+      },
+      schedules: [
+        { id: 's1', tanggal: '2026-12-22', spv: 'Dimas', koridor: 'Jakarta', lokasi: 'Muncang Koja', agenda: 'Bantu clean dan perbaikan outlet', pic: 'Leader Outlet/Crew staff', status: 'Selesai' },
+        { id: 's2', tanggal: '2026-12-22', spv: 'Candra', koridor: 'Bekasi', lokasi: 'Ciracas', agenda: 'Pencarian lokasi untuk kartini', pic: 'Pencarian lokasi', status: 'Selesai' },
+        { id: 's3', tanggal: '2026-12-23', spv: 'Dimas', koridor: 'Jakarta', lokasi: 'Muncang Koja', agenda: 'Bantu clean dan perbaikan outlet', pic: 'Leader Outlet/Crew staff', status: 'Dijadwalkan' },
+        { id: 's4', tanggal: '2026-12-23', spv: 'Candra', koridor: 'Bekasi', lokasi: 'Marakash', agenda: 'Visit dan refreshment web', pic: 'Leader Outlet/Crew staff', status: 'Dijadwalkan' },
+        { id: 's5', tanggal: '2026-12-24', spv: 'Dimas', koridor: 'Tangerang', lokasi: 'Pondok aren & Cipondoh', agenda: 'Visit dan refreshment web', pic: 'Leader Outlet/Crew staff', status: 'Dijadwalkan' },
+        { id: 's6', tanggal: '2026-12-24', spv: 'Candra', koridor: 'Bekasi', lokasi: 'Agus salim', agenda: 'Visit dan refreshment web', pic: 'Leader Outlet/Crew staff', status: 'Dijadwalkan' },
+        { id: 's7', tanggal: '2026-12-25', spv: 'Dimas', koridor: 'Tanggal Merah', lokasi: 'Tanggal Merah', agenda: 'Libur Nasional', pic: '-', status: 'Dijadwalkan' },
+        { id: 's8', tanggal: '2026-12-25', spv: 'Candra', koridor: 'Tanggal Merah', lokasi: 'Tanggal Merah', agenda: 'Libur Nasional', pic: '-', status: 'Dijadwalkan' }
+      ],
+      onboarding: [
+        { id: 'o1', outlet: 'Dicigo Setia Darma', spv: 'Dimas', tanggal: '2027-01-08' },
+        { id: 'o2', outlet: 'Dicigo GDC', spv: 'Candra', tanggal: '2027-01-15' },
+        { id: 'o3', outlet: 'Samarinda', spv: 'Dimas', tanggal: '2027-01-15' },
+        { id: 'o4', outlet: 'Semarang', spv: 'Dimas', tanggal: '2026-01-22' }
+      ],
+      outlets: [
+        { id: 'out1', area: 'Area Bekasi', name: 'Dicigo Galaxy', spv: 'Candra', visitedManual: false },
+        { id: 'out2', area: 'Area Bekasi', name: 'Dicigo Mustika Jaya', spv: 'Candra', visitedManual: false },
+        { id: 'out3', area: 'Area Jakarta', name: 'Dicigo Muncang Koja', spv: 'Dimas', visitedManual: false },
+        { id: 'out4', area: 'Area Jakarta', name: 'Dicigo Kalisari', spv: 'Dimas', visitedManual: false },
+        { id: 'out5', area: 'Area Bekasi', name: 'Dicigo Penggilingan', spv: 'Candra', visitedManual: false },
+        { id: 'out6', area: 'Area Bekasi', name: 'Dicigo Sumur Batu', spv: 'Candra', visitedManual: false },
+        { id: 'out7', area: 'Area Bekasi', name: 'Dicigo Bintara', spv: 'Candra', visitedManual: false },
+        { id: 'out8', area: 'Area Jakarta', name: 'Dicigo Pulogebang', spv: 'Candra', visitedManual: false },
+        { id: 'out9', area: 'Area Bekasi', name: 'Dicigo Duta Harapan', spv: 'Candra', visitedManual: false },
+        { id: 'out10', area: 'Area Bekasi', name: 'Dicigo Agus Salim', spv: 'Candra', visitedManual: false },
+        { id: 'out11', area: 'Area Bekasi', name: 'Dicigo Rawalumbu', spv: 'Candra', visitedManual: false },
+        { id: 'out12', area: 'Area Bekasi', name: 'Dicigo Jatikramat', spv: 'Dimas', visitedManual: false },
+        { id: 'out13', area: 'Area Bekasi', name: 'Dicigo Jatiwaringin', spv: 'Dimas', visitedManual: false },
+        { id: 'out14', area: 'Area Bekasi', name: 'Dicigo Jatimulya', spv: 'Candra', visitedManual: false },
+        { id: 'out15', area: 'Area Jakarta', name: 'Dicigo Cipinang Muara', spv: 'Dimas', visitedManual: false },
+        { id: 'out16', area: 'Area Bekasi', name: 'Dicigo Rawa Bebek', spv: 'Candra', visitedManual: false },
+        { id: 'out17', area: 'Area Bekasi', name: 'Dicigo Taman Kebalen', spv: 'Candra', visitedManual: false },
+        { id: 'out18', area: 'Area Bekasi', name: 'Dicigo Gramapuri', spv: 'Candra', visitedManual: false },
+        { id: 'out19', area: 'Area Jakarta', name: 'Dicigo Gorontalo', spv: 'Dimas', visitedManual: false },
+        { id: 'out20', area: 'Area Bekasi', name: 'Dicigo Cifest', spv: 'Candra', visitedManual: false },
+        { id: 'out21', area: 'Area Bekasi', name: 'Dicigo Graha Prima', spv: 'Candra', visitedManual: false },
+        { id: 'out22', area: 'Area Bekasi', name: 'Dicigo Kukusan', spv: 'Candra', visitedManual: false },
+        { id: 'out23', area: 'Area Bekasi', name: 'Dicigo Perumnas 3', spv: 'Candra', visitedManual: false },
+        { id: 'out24', area: 'Area Bekasi', name: 'Dicigo Harapan Jaya', spv: 'Candra', visitedManual: false },
+        { id: 'out25', area: 'Area Bekasi', name: 'Dicigo Marakas', spv: 'Candra', visitedManual: false },
+        { id: 'out26', area: 'Area Bekasi', name: 'Dicigo Tambun', spv: 'Candra', visitedManual: false },
+        { id: 'out27', area: 'Area Bekasi', name: 'Dicigo Pejuang Jaya', spv: 'Candra', visitedManual: false },
+        { id: 'out28', area: 'Area Bekasi', name: 'Dicigo Uwo', spv: 'Dimas', visitedManual: false },
+        { id: 'out29', area: 'Area Jakarta', name: 'Dicigo Condet', spv: 'Dimas', visitedManual: false },
+        { id: 'out30', area: 'Samarinda', name: 'Dicigo Samarinda', spv: 'Dimas', visitedManual: false },
+        { id: 'out31', area: 'Area Bekasi', name: 'Dicigo Kartini', spv: 'Candra', visitedManual: false },
+        { id: 'out32', area: 'Area Jakarta', name: 'Dicigo Blok M', spv: 'Dimas', visitedManual: false },
+        { id: 'out33', area: 'Tangerang', name: 'Dicigo Puri Beta', spv: 'Dimas', visitedManual: false },
+        { id: 'out34', area: 'Tangerang', name: 'Dicigo Cipondoh', spv: 'Dimas', visitedManual: false },
+        { id: 'out35', area: 'Area Bekasi', name: 'Dicigo Hankam', spv: 'Candra', visitedManual: false },
+        { id: 'out36', area: 'Tangerang', name: 'Dicigo Citra Raya', spv: 'Dimas', visitedManual: false },
+        { id: 'out37', area: 'Tangerang', name: 'Dicigo Pondok Aren', spv: 'Dimas', visitedManual: false },
+        { id: 'out38', area: 'Area Bekasi', name: 'Dicigo Wisma Asri', spv: 'Candra', visitedManual: false },
+        { id: 'out39', area: 'Area Bekasi', name: 'Dicigo Jatibening', spv: 'Dimas', visitedManual: false },
+        { id: 'out40', area: 'Semarang', name: 'Dicigo Sambiroto', spv: 'Dimas', visitedManual: false },
+        { id: 'out41', area: 'Area Jakarta', name: 'Dicigo Raya PKP Cibubur', spv: 'Dimas', visitedManual: false },
+        { id: 'out42', area: 'Tangerang', name: 'Dicigo Pamulang', spv: 'Dimas', visitedManual: false },
+        { id: 'out43', area: 'Sumedang', name: 'Dicigo Mall Jatos', spv: 'Dimas', visitedManual: false },
+        { id: 'out44', area: 'Tangerang', name: 'Dicigo Kebun Nanas', spv: 'Dimas', visitedManual: false }
+      ]
+    };
+
+    let state = loadState();
+    let activeWaSPV = 'Dimas';
+
+    // Muat data dari localStorage
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          // Pastikan field baru (GM, HRD, fonnteToken, outlets) tersedia untuk data lama
+          parsed.settings = parsed.settings || {};
+          parsed.settings.fonnteToken = parsed.settings.fonnteToken ?? DEFAULT_STATE.settings.fonnteToken;
+          parsed.settings.nomorSPV = Object.assign({}, DEFAULT_STATE.settings.nomorSPV, parsed.settings.nomorSPV || {});
+          parsed.settings.namaPenerima = Object.assign({}, DEFAULT_STATE.settings.namaPenerima, parsed.settings.namaPenerima || {});
+          if (!Array.isArray(parsed.outlets) || parsed.outlets.length === 0) {
+            parsed.outlets = JSON.parse(JSON.stringify(DEFAULT_STATE.outlets));
+          }
+          return parsed;
+        }
+      } catch (e) {
+        console.error('Gagal membaca localStorage:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    // Simpan data ke localStorage
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Gagal menyimpan localStorage:', e);
+      }
+    }
+
+    // Helper: Format tanggal YYYY-MM-DD ke "Senin, 22/12/2026"
+    function formatTanggalIndo(isoDate) {
+      if (!isoDate) return { hari: '-', tanggal: '-' };
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return { hari: '-', tanggal: isoDate };
+      const dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+      const namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const d = String(dt.getDate()).padStart(2, '0');
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const y = dt.getFullYear();
+      return {
+        hari: namaHari[dt.getDay()],
+        tanggal: `${d}/${m}/${y}`
+      };
+    }
+
+    // Helper: Hitungan mundur hari
+    function getCountdownInfo(isoDate) {
+      if (!isoDate) return { label: '-', cls: 'bg-slate-100 text-slate-600' };
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const parts = isoDate.split('-');
+      const target = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+      const diffMs = target - today;
+      const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+      if (diffDays > 0) {
+        return { label: `H-${diffDays} hari lagi`, cls: 'bg-tealcorp-soft text-tealcorp-dark' };
+      } else if (diffDays === 0) {
+        return { label: 'Hari Ini!', cls: 'bg-amber-100 text-amber-800' };
+      } else {
+        return { label: `Terlewat ${Math.abs(diffDays)} hari`, cls: 'bg-slate-100 text-slate-500' };
+      }
+    }
+
+    // Toast notification
+    function showToast(msg, icon = 'fa-circle-check') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').className = `fa-solid ${icon} text-goldaccent`;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    // Render seluruh aplikasi
+    function renderAll() {
+      renderHeader();
+      renderKPI();
+      renderSchedules();
+      renderOutlets();
+      renderOnboarding();
+      renderWaPreview();
+    }
+
+    function renderHeader() {
+      document.getElementById('header-periode').textContent = state.settings.periode;
+      document.getElementById('header-wilayah').textContent = state.settings.wilayah;
+    }
+
+    function renderKPI() {
+      const total = state.schedules.length;
+      const selesai = state.schedules.filter(s => s.status === 'Selesai').length;
+      const persen = total > 0 ? Math.round((selesai / total) * 1000) / 10 : 0;
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-selesai').textContent = selesai;
+      document.getElementById('kpi-persen').textContent = `${persen}%`;
+      document.getElementById('kpi-ratio').textContent = `(${selesai}/${total})`;
+      document.getElementById('kpi-progress-bar').style.width = `${persen}%`;
+      document.getElementById('kpi-onboarding').textContent = state.onboarding.length;
+    }
+
+    function renderSchedules() {
+      const filterSpv = document.getElementById('filter-spv').value;
+      const filterStatus = document.getElementById('filter-status').value;
+      const query = document.getElementById('search-jadwal').value.trim().toLowerCase();
+
+      const filtered = state.schedules
+        .filter(item => {
+          if (filterSpv !== 'Semua' && item.spv !== filterSpv) return false;
+          if (filterStatus !== 'Semua' && item.status !== filterStatus) return false;
+          if (query) {
+            const hay = `${item.koridor} ${item.lokasi} ${item.agenda} ${item.pic} ${item.spv}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => a.tanggal.localeCompare(b.tanggal) || a.spv.localeCompare(b.spv));
+
+      const tbody = document.getElementById('schedule-tbody');
+      const empty = document.getElementById('schedule-empty');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      tbody.innerHTML = filtered.map(item => {
+        const infoTgl = formatTanggalIndo(item.tanggal);
+        const isRedDate = item.koridor.toLowerCase().includes('tanggal merah') || item.lokasi.toLowerCase().includes('tanggal merah');
+        const rowBg = isRedDate ? 'bg-rose-50/90 hover:bg-rose-100/70' : 'hover:bg-slate-50/80';
+        const spvBadge = item.spv === 'Dimas'
+          ? 'bg-sky-50 text-sky-700 border border-sky-200'
+          : 'bg-teal-50 text-teal-700 border border-teal-200';
+        const statusBadge = item.status === 'Selesai'
+          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+          : 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100';
+        const statusIcon = item.status === 'Selesai' ? 'fa-circle-check' : 'fa-clock';
+
+        return `
+          <tr class="${rowBg} transition-colors">
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <div class="font-semibold text-slate-800">${infoTgl.tanggal}</div>
+              <div class="text-[11px] text-slate-500">${infoTgl.hari}</div>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${spvBadge}">${item.spv}</span>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap font-medium ${isRedDate ? 'text-rose-700' : 'text-slate-700'}">
+              ${item.koridor}
+            </td>
+            <td class="py-3.5 px-4 font-bold ${isRedDate ? 'text-rose-700' : 'text-tealcorp-dark'}">
+              ${item.lokasi}
+            </td>
+            <td class="py-3.5 px-4 ${isRedDate ? 'text-rose-600 font-medium' : 'text-slate-600'}">
+              ${item.agenda}
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-slate-500 text-xs">
+              ${item.pic || '-'}
+            </td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <button onclick="toggleScheduleStatus('${item.id}')" title="Klik untuk ubah status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition ${statusBadge}">
+                <i class="fa-solid ${statusIcon}"></i>
+                <span>${item.status}</span>
+              </button>
+            </td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="openScheduleModal('${item.id}')" title="Edit" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-tealcorp-soft hover:text-tealcorp-dark transition cursor-pointer">
+                  <i class="fa-solid fa-pen-to-square text-xs"></i>
+                </button>
+                <button onclick="deleteSchedule('${item.id}')" title="Hapus" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Navigasi Tab
+    function switchTab(tab) {
+      ['jadwal', 'outlets', 'onboarding', 'wa'].forEach((t) => {
+        const section = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (section) section.classList.toggle('hidden', t !== tab);
+        if (btn) btn.classList.toggle('active', t === tab);
+      });
+      if (tab === 'outlets') renderOutlets();
+      if (tab === 'wa') renderWaPreview();
+    }
+
+    // Cek apakah outlet sudah dikunjungi (otomatis dari jadwal Selesai atau ditandai manual)
+    function isOutletVisited(outlet) {
+      if (outlet.visitedManual) return true;
+      const cleanName = outlet.name.replace(/^Dicigo\s+/i, '').trim().toLowerCase();
+      return state.schedules.some(s => {
+        if (s.status !== 'Selesai') return false;
+        const loc = (s.lokasi || '').toLowerCase();
+        return loc.includes(cleanName) || loc.includes(outlet.name.toLowerCase());
+      });
+    }
+
+    // Toggle status kunjungan manual pada Daftar Outlet
+    function toggleOutletVisited(id) {
+      const outlet = state.outlets.find(o => o.id === id);
+      if (!outlet) return;
+      outlet.visitedManual = !outlet.visitedManual;
+      saveState();
+      renderOutlets();
+      showToast(`${outlet.name} ditandai ${outlet.visitedManual ? 'Sudah Dikunjungi' : 'mengikuti status jadwal'}`);
+    }
+
+    // Buka modal Tambah Jadwal dengan data outlet terisi otomatis
+    function quickScheduleOutlet(outletId) {
+      const outlet = (state.outlets || []).find(o => o.id === outletId);
+      if (!outlet) return;
+      openScheduleModal();
+      document.getElementById('sched-spv').value = outlet.spv;
+      document.getElementById('sched-koridor').value = outlet.area.replace(/^Area\s+/i, '');
+      document.getElementById('sched-lokasi').value = outlet.name;
+      document.getElementById('sched-agenda').value = 'Visit dan refreshment web';
+      document.getElementById('sched-pic').value = 'Leader Outlet/Crew staff';
+    }
+
+    // Render tabel Daftar Outlet (44 Outlet) & statistik kunjungan
+    function renderOutlets() {
+      const tbody = document.getElementById('outlet-tbody');
+      const empty = document.getElementById('outlet-empty');
+      if (!tbody || !empty) return;
+
+      const outlets = state.outlets || [];
+      const datalist = document.getElementById('outlet-datalist');
+      if (datalist) {
+        datalist.innerHTML = outlets.map(o => `<option value="${o.name}">${o.area} (${o.spv})</option>`).join('');
+      }
+
+      const visitedCount = outlets.filter(o => isOutletVisited(o)).length;
+      const totalCount = outlets.length;
+      const tabCountEl = document.getElementById('tab-outlet-count');
+      if (tabCountEl) tabCountEl.textContent = totalCount;
+      const statTotal = document.getElementById('outlet-stat-total');
+      if (statTotal) statTotal.textContent = totalCount;
+      const statVisited = document.getElementById('outlet-stat-visited');
+      if (statVisited) statVisited.textContent = visitedCount;
+      const statUnvisited = document.getElementById('outlet-stat-unvisited');
+      if (statUnvisited) statUnvisited.textContent = totalCount - visitedCount;
+
+      const filterArea = document.getElementById('filter-outlet-area').value;
+      const filterSpv = document.getElementById('filter-outlet-spv').value;
+      const filterStatus = document.getElementById('filter-outlet-status').value;
+      const query = document.getElementById('search-outlet').value.trim().toLowerCase();
+
+      const filtered = outlets.filter(o => {
+        const visited = isOutletVisited(o);
+        if (filterArea !== 'Semua' && o.area !== filterArea) return false;
+        if (filterSpv !== 'Semua' && o.spv !== filterSpv) return false;
+        if (filterStatus === 'Sudah' && !visited) return false;
+        if (filterStatus === 'Belum' && visited) return false;
+        if (query) {
+          const hay = `${o.name} ${o.area} ${o.spv}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      tbody.innerHTML = filtered.map((o, idx) => {
+        const visited = isOutletVisited(o);
+        const spvBadge = o.spv === 'Dimas'
+          ? 'bg-sky-50 text-sky-700 border border-sky-200'
+          : 'bg-teal-50 text-teal-700 border border-teal-200';
+        const statusBadge = visited
+          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+          : 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100';
+        const statusIcon = visited ? 'fa-circle-check' : 'fa-clock';
+        const statusText = visited ? 'Sudah Dikunjungi' : 'Belum Dikunjungi';
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-3 px-4 text-center text-slate-400 text-xs font-semibold">${idx + 1}</td>
+            <td class="py-3 px-4 whitespace-nowrap text-slate-600 font-medium">${o.area}</td>
+            <td class="py-3 px-4 font-bold text-tealcorp-dark">${o.name}</td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${spvBadge}">${o.spv}</span>
+            </td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <button onclick="toggleOutletVisited('${o.id}')" title="Klik untuk tandai manual" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition ${statusBadge}">
+                <i class="fa-solid ${statusIcon}"></i>
+                <span>${statusText}</span>
+              </button>
+            </td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <button onclick="quickScheduleOutlet('${o.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-tealcorp-soft hover:bg-teal-100 text-tealcorp-dark text-xs font-semibold transition cursor-pointer">
+                <i class="fa-solid fa-calendar-plus"></i>
+                <span>Jadwalkan</span>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Toggle status eksekusi pada Jadwal Kunjungan (Selesai <-> Dijadwalkan)
+    function toggleScheduleStatus(id) {
+      const item = state.schedules.find(s => s.id === id);
+      if (!item) return;
+      item.status = item.status === 'Selesai' ? 'Dijadwalkan' : 'Selesai';
+      saveState();
+      renderAll();
+      showToast(`Status ${item.lokasi} diubah menjadi ${item.status}`);
+    }
+
+    // Hapus Jadwal Kunjungan
+    function deleteSchedule(id) {
+      state.schedules = state.schedules.filter(s => s.id !== id);
+      saveState();
+      renderAll();
+      showToast('Jadwal berhasil dihapus');
+    }
+
+    // Render kartu On Boarding Grand Opening
+    function renderOnboarding() {
+      const grid = document.getElementById('onboarding-grid');
+      const empty = document.getElementById('onboarding-empty');
+      if (!grid || !empty) return;
+
+      const items = [...(state.onboarding || [])].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+      if (items.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = items.map(ob => {
+        const infoTgl = formatTanggalIndo(ob.tanggal);
+        const cd = getCountdownInfo(ob.tanggal);
+        const spvBadge = ob.spv === 'Dimas'
+          ? 'bg-sky-50 text-sky-700 border border-sky-200'
+          : 'bg-teal-50 text-teal-700 border border-teal-200';
+
+        return `
+          <div class="bg-slate-50/70 rounded-2xl p-4 border border-slate-200/80 hover:border-tealcorp-mid/50 hover:shadow-sm transition flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-tealcorp-dark text-base leading-snug">${ob.outlet}</h3>
+                <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${spvBadge}">SPV: ${ob.spv}</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${cd.cls}">${cd.label}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openOnboardingModal('${ob.id}')" title="Edit" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-tealcorp-soft hover:text-tealcorp-dark transition cursor-pointer">
+                  <i class="fa-solid fa-pen-to-square text-xs"></i>
+                </button>
+                <button onclick="deleteOnboarding('${ob.id}')" title="Hapus" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs text-slate-600">
+              <span class="inline-flex items-center gap-1.5">
+                <i class="fa-regular fa-calendar-check text-goldaccent"></i>
+                <span>Target GO</span>
+              </span>
+              <span class="font-bold text-slate-800">${infoTgl.hari}, ${infoTgl.tanggal}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Hapus On Boarding
+    function deleteOnboarding(id) {
+      state.onboarding = state.onboarding.filter((o) => o.id !== id);
+      saveState();
+      renderAll();
+      showToast('Data On Boarding berhasil dihapus');
+    }
+
+    // Helper: Sapaan waktu formal
+    function getSalamWaktu() {
+      const jam = new Date().getHours();
+      if (jam < 11) return 'Selamat pagi';
+      if (jam < 15) return 'Selamat siang';
+      if (jam < 18) return 'Selamat sore';
+      return 'Selamat malam';
+    }
+
+    // WhatsApp Generator
+    function selectWaTarget(target) {
+      activeWaSPV = target;
+      document.querySelectorAll('.wa-spv-btn').forEach(btn => {
+        btn.classList.remove('bg-tealcorp-dark', 'text-white', 'border-tealcorp-dark');
+        btn.classList.add('bg-white', 'text-slate-600', 'border-slate-200');
+      });
+      const activeBtn = document.getElementById(`wa-spv-${target}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-white', 'text-slate-600', 'border-slate-200');
+        activeBtn.classList.add('bg-tealcorp-dark', 'text-white', 'border-tealcorp-dark');
+      }
+      renderWaPreview();
+    }
+
+    function updateWaTugas(val) {
+      if (activeWaSPV === 'Dimas' || activeWaSPV === 'Candra') {
+        state.tugasMingguIni[activeWaSPV] = val;
+        saveState();
+        renderWaPreview(true);
+      }
+    }
+
+    function buildWaMessageGM() {
+      const salam = getSalamWaktu();
+      const namaGM = (state.settings.namaPenerima && state.settings.namaPenerima.GM) || 'Bapak/Ibu General Manager';
+      const total = state.schedules.length;
+      const selesai = state.schedules.filter(s => s.status === 'Selesai').length;
+      const persen = total > 0 ? Math.round((selesai / total) * 1000) / 10 : 0;
+
+      let teks = `${salam}, ${namaGM} 🙏\n\n`;
+      teks += `📊 *LAPORAN EKSEKUTIF KUNJUNGAN SPV AREA*\n`;
+      teks += `Periode: ${state.settings.periode}\n`;
+      teks += `Wilayah: ${state.settings.wilayah}\n\n`;
+
+      teks += `📈 *Ringkasan Realisasi:*\n`;
+      teks += `• Total Rencana Kunjungan: ${total} agenda\n`;
+      teks += `• Realisasi Selesai: ${selesai} agenda (${persen}%)\n\n`;
+
+      teks += `🗓️ *Agenda Kunjungan:*\n`;
+      ['Dimas', 'Candra'].forEach((spv) => {
+        const items = state.schedules
+          .filter(s => s.spv === spv)
+          .sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+        const spvSelesai = items.filter(s => s.status === 'Selesai').length;
+        teks += `\n*${spv}* (${spvSelesai}/${items.length} selesai)\n`;
+        if (items.length === 0) {
+          teks += `- Tidak ada agenda tercatat\n`;
+        } else {
+          items.forEach((item) => {
+            const infoTgl = formatTanggalIndo(item.tanggal);
+            teks += `- ${infoTgl.tanggal} | ${item.lokasi} (${item.koridor}) — ${item.agenda} [${item.status}]\n`;
+          });
+        }
+      });
+
+      if (state.onboarding.length > 0) {
+        teks += `\n🚀 *Kesiapan On Boarding Grand Opening:*\n`;
+        const obSorted = [...state.onboarding].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+        obSorted.forEach((ob, i) => {
+          const infoTglOB = formatTanggalIndo(ob.tanggal);
+          teks += `${i + 1}. ${ob.outlet} — PIC: ${ob.spv} | Target GO: ${infoTglOB.hari}, ${infoTglOB.tanggal}\n`;
+        });
+      }
+
+      teks += `\nDemikian laporan ini kami sampaikan sebagai bahan evaluasi dan koordinasi. Terima kasih atas arahan dan dukungannya. 🙏\n\n`;
+      teks += `Hormat kami,\n*SPV Area — Dicigo Operasional*`;
+      return teks.trim();
+    }
+
+    function buildWaMessageHRD() {
+      const salam = getSalamWaktu();
+      const namaHRD = (state.settings.namaPenerima && state.settings.namaPenerima.HRD) || 'Tim HRD';
+      const total = state.schedules.length;
+      const selesai = state.schedules.filter(s => s.status === 'Selesai').length;
+      const terjadwal = total - selesai;
+      const adaLibur = state.schedules.some(
+        s => s.koridor.toLowerCase().includes('tanggal merah') || s.lokasi.toLowerCase().includes('tanggal merah')
+      );
+
+      let teks = `${salam}, ${namaHRD} 🙏\n\n`;
+      teks += `📋 *LAPORAN KEHADIRAN & PENUGASAN SPV AREA*\n`;
+      teks += `Periode: ${state.settings.periode}\n\n`;
+
+      teks += `👥 *Rekap Penugasan SPV:*\n`;
+      teks += `• Total Agenda: ${total} penugasan\n`;
+      teks += `• Status Selesai: ${selesai} agenda\n`;
+      teks += `• Status Terjadwal: ${terjadwal} agenda\n`;
+      teks += `• Keterangan Hari Libur: ${adaLibur ? 'Terdapat jadwal Libur Nasional/Tanggal Merah' : 'Tidak ada'}\n\n`;
+
+      teks += `🗓️ *Daftar Kunjungan:*\n`;
+      const sorted = [...state.schedules].sort((a, b) => a.tanggal.localeCompare(b.tanggal) || a.spv.localeCompare(b.spv));
+      if (sorted.length === 0) {
+        teks += `- Belum ada rincian penugasan.\n`;
+      } else {
+        sorted.forEach((item) => {
+          const infoTgl = formatTanggalIndo(item.tanggal);
+          teks += `- ${infoTgl.tanggal} | ${item.spv} | ${item.koridor} | ${item.lokasi} | ${item.status}\n`;
+        });
+      }
+
+      if (state.onboarding.length > 0) {
+        teks += `\n🎉 *Jadwal On Boarding Outlet Baru:*\n`;
+        const obSorted = [...state.onboarding].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+        obSorted.forEach((ob, i) => {
+          const infoTglOB = formatTanggalIndo(ob.tanggal);
+          teks += `${i + 1}. ${ob.outlet} | PIC SPV: ${ob.spv} | Tanggal: ${infoTglOB.hari}, ${infoTglOB.tanggal}\n`;
+        });
+      }
+
+      teks += `\nMohon informasinya apabila terdapat penyesuaian administrasi atau penugasan. Terima kasih. 🙏\n\n`;
+      teks += `Hormat kami,\n*SPV Area — Dicigo Operasional*`;
+      return teks.trim();
+    }
+
+    function buildWaMessageHRD() {
+      const salam = getSalamWaktu();
+      const namaHRD = (state.settings.namaPenerima && state.settings.namaPenerima.HRD) || 'Bapak/Ibu HRD';
+      const total = state.schedules.length;
+      const selesai = state.schedules.filter(s => s.status === 'Selesai').length;
+      const terjadwal = total - selesai;
+      const adaLibur = state.schedules.some(
+        s => s.koridor.toLowerCase().includes('tanggal merah') || s.lokasi.toLowerCase().includes('tanggal merah')
+      );
+
+      let teks = `${salam}, ${namaHRD}.\n`;
+      teks += `Berikut kami sampaikan *Rekapitulasi Kehadiran & Jadwal Tugas Lapangan SPV Area Dicigo*:\n\n`;
+      teks += `*RINGKASAN ADMINISTRASI*\n`;
+      teks += `• Periode: ${state.settings.periode}\n`;
+      teks += `• Total Agenda: ${total} penugasan\n`;
+      teks += `• Status Selesai: ${selesai} agenda\n`;
+      teks += `• Status Terjadwal: ${terjadwal} agenda\n`;
+      teks += `• Keterangan Hari Libur: ${adaLibur ? 'Terdapat jadwal Libur Nasional/Tanggal Merah' : 'Tidak ada'}\n\n`;
+
+      teks += `*RINCIAN PENUGASAN HARIAN*\n`;
+      const sorted = [...state.schedules].sort((a, b) => a.tanggal.localeCompare(b.tanggal) || a.spv.localeCompare(b.spv));
+      if (sorted.length === 0) {
+        teks += `- Belum ada rincian penugasan.\n`;
+      } else {
+        sorted.forEach((item) => {
+          const infoTgl = formatTanggalIndo(item.tanggal);
+          teks += `- ${infoTgl.tanggal} | ${item.spv} | ${item.koridor} | ${item.lokasi} | ${item.status}\n`;
+        });
+      }
+
+      if (state.onboarding.length > 0) {
+        teks += `\n*JADWAL PENUGASAN ON BOARDING GRAND OPENING*\n`;
+        const obSorted = [...state.onboarding].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+        obSorted.forEach((ob, i) => {
+          const infoTglOB = formatTanggalIndo(ob.tanggal);
+          teks += `${i + 1}. ${ob.outlet} | PIC SPV: ${ob.spv} | Tanggal: ${infoTglOB.hari}, ${infoTglOB.tanggal}\n`;
+        });
+      }
+
+      teks += `Mohon informasinya apabila terdapat penyesuaian administrasi atau penugasan. Terima kasih. 🙏\n\n`;
+      teks += `Hormat kami,\n*SPV Area — Dicigo Operasional*`;
+      return teks.trim();
+    }
+
+    function buildWaMessage(target) {
+      if (target === 'GM') return buildWaMessageGM();
+      if (target === 'HRD') return buildWaMessageHRD();
+
+      const items = state.schedules
+        .filter(s => s.spv === target)
+        .sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+      const obItems = state.onboarding
+        .filter(o => o.spv === target)
+        .sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+      const tugas = (state.tugasMingguIni[target] || '').trim();
+
+      let teks = `📋 *JADWAL KUNJUNGAN SPV AREA*\n`;
+      teks += `👤 SPV Area: ${target}\n`;
+      teks += `🗓️ Periode: ${state.settings.periode}\n`;
+      teks += `🗺️ Wilayah: ${state.settings.wilayah}\n`;
+      teks += `📊 Total Jadwal: ${items.length} agenda\n`;
+      teks += `------------------------\n\n`;
+
+      if (items.length === 0) {
+        teks += `_Belum ada jadwal kunjungan tercatat._\n\n`;
+      } else {
+        items.forEach((item, index) => {
+          const infoTgl = formatTanggalIndo(item.tanggal);
+          teks += `*${index + 1}. ${item.lokasi}*\n`;
+          teks += `📅 Hari/Tanggal: ${infoTgl.hari}, ${infoTgl.tanggal}\n`;
+          teks += `📍 Koridor: ${item.koridor}\n`;
+          teks += `🎯 Agenda: ${item.agenda}\n`;
+          teks += `🤝 PIC/Mitra: ${item.pic || '-'}\n`;
+          teks += `📌 Status: ${item.status}\n\n`;
+        });
+      }
+
+      if (obItems.length > 0) {
+        teks += `------------------------\n`;
+        teks += `🚀 *JADWAL ON BOARDING GRAND OPENING*\n`;
+        obItems.forEach((ob, i) => {
+          const infoTglOB = formatTanggalIndo(ob.tanggal);
+          teks += `🎉 *${i + 1}. ${ob.outlet}*\n`;
+          teks += `   📆 Tanggal GO: ${infoTglOB.hari}, ${infoTglOB.tanggal}\n`;
+        });
+        teks += `\n✨ _Ayo persiapkan tim, SOP, dan kesiapan outlet dengan maksimal! Semoga Grand Opening berjalan lancar, ramai pengunjung, dan sukses besar!_ 🔥🥳\n\n`;
+      }
+
+      if (tugas) {
+        teks += `🚨 *TUGAS BARU MINGGU INI (SEGERA DITUNTASKAN)*\n`;
+        teks += `⚡ 1. ${tugas}\n\n`;
+      }
+
+      teks += `💪 Semangat bertugas di lapangan. Mohon update progres kunjungan sesuai jadwal ya.`;
+      return teks.trim();
+    }
+
+    function renderWaPreview(skipTextarea = false) {
+      const phone = (state.settings.nomorSPV && state.settings.nomorSPV[activeWaSPV]) || '';
+      document.getElementById('wa-target-phone').textContent = phone || 'Belum diatur (klik Atur Kontak)';
+
+      const tugasContainer = document.getElementById('wa-tugas-container');
+      const isSPV = activeWaSPV === 'Dimas' || activeWaSPV === 'Candra';
+      tugasContainer.classList.toggle('hidden', !isSPV);
+
+      if (activeWaSPV === 'GM') {
+        document.getElementById('wa-preview-name').textContent = state.settings.namaPenerima.GM || 'General Manager';
+        document.getElementById('wa-avatar').textContent = 'GM';
+      } else if (activeWaSPV === 'HRD') {
+        document.getElementById('wa-preview-name').textContent = state.settings.namaPenerima.HRD || 'HRD';
+        document.getElementById('wa-avatar').textContent = 'HR';
+      } else {
+        document.getElementById('wa-preview-name').textContent = `SPV Area - ${activeWaSPV}`;
+        document.getElementById('wa-avatar').textContent = activeWaSPV.charAt(0).toUpperCase();
+        if (!skipTextarea) {
+          document.getElementById('wa-tugas-input').value = state.tugasMingguIni[activeWaSPV] || '';
+        }
+      }
+
+      document.getElementById('wa-preview-text').textContent = buildWaMessage(activeWaSPV);
+
+      const now = new Date();
+      document.getElementById('wa-time').textContent =
+        `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function openWhatsApp() {
+      const phone = ((state.settings.nomorSPV && state.settings.nomorSPV[activeWaSPV]) || '').replace(/\D/g, '');
+      if (!phone) {
+        showToast(`Nomor WA ${activeWaSPV} belum diatur. Silakan klik Atur Kontak.`, 'fa-circle-exclamation');
+        openSettingsModal();
+        return;
+      }
+      const teks = encodeURIComponent(buildWaMessage(activeWaSPV));
+      window.open(`https://wa.me/${phone}?text=${teks}`, '_blank');
+    }
+
+    async function sendFonnteMessage(targetPhone, message) {
+      const token = (state.settings.fonnteToken || '').trim();
+      if (!token) {
+        throw new Error('Token Fonnte API belum diisi di Pengaturan.');
+      }
+      const res = await fetch('https://api.fonnte.com/send', {
+        method: 'POST',
+        headers: {
+          Authorization: token
+        },
+        body: new URLSearchParams({
+          target: targetPhone,
+          message: message,
+          countryCode: '62'
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      return res.ok && (data.status === true || data.detail !== undefined);
+    }
+
+    async function sendSingleViaFonnte() {
+      const phone = ((state.settings.nomorSPV && state.settings.nomorSPV[activeWaSPV]) || '').replace(/\D/g, '');
+      if (!phone) {
+        showToast(`Nomor WA ${activeWaSPV} belum diatur!`, 'fa-circle-exclamation');
+        openSettingsModal();
+        return;
+      }
+      try {
+        showToast(`Mengirim laporan ke ${activeWaSPV}...`, 'fa-spinner fa-spin');
+        const ok = await sendFonnteMessage(phone, buildWaMessage(activeWaSPV));
+        if (ok) {
+          showToast(`Berhasil terkirim ke ${activeWaSPV} via Fonnte!`);
+        } else {
+          showToast(`Gagal mengirim ke ${activeWaSPV}. Cek token/nomor.`, 'fa-circle-xmark');
+        }
+      } catch (err) {
+        showToast(err.message || 'Gagal menghubungi Fonnte API', 'fa-circle-xmark');
+      }
+    }
+
+    async function sendBatchViaFonnte(targets) {
+      let sukses = 0;
+      let dilewati = 0;
+      let gagal = 0;
+      showToast('Mengirim laporan massal via Fonnte...', 'fa-spinner fa-spin');
+
+      for (const t of targets) {
+        const phone = ((state.settings.nomorSPV && state.settings.nomorSPV[t]) || '').replace(/\D/g, '');
+        if (!phone) {
+          dilewati++;
+          continue;
+        }
+        try {
+          const ok = await sendFonnteMessage(phone, buildWaMessage(t));
+          if (ok) sukses++;
+          else gagal++;
+        } catch (e) {
+          gagal++;
+        }
+      }
+      showToast(`Selesai: ${sukses} terkirim, ${gagal} gagal, ${dilewati} belum ada nomor.`);
+    }
+
+    function sendToGMAndHRD() {
+      sendBatchViaFonnte(['GM', 'HRD']);
+    }
+
+    function sendToAllViaFonnte() {
+      sendBatchViaFonnte(['Dimas', 'Candra', 'GM', 'HRD']);
+    }
+
+    function copyWaMessage() {
+      const teks = buildWaMessage(activeWaSPV);
+      const ta = document.createElement('textarea');
+      ta.value = teks;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Pesan WA untuk ${activeWaSPV} berhasil disalin!`);
+      } catch (err) {
+        showToast('Gagal menyalin pesan', 'fa-circle-xmark');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function openWhatsApp() {
+      const phone = (state.settings.nomorSPV[activeWaSPV] || '').replace(/\D/g, '');
+      const teks = encodeURIComponent(buildWaMessage(activeWaSPV));
+      window.open(`https://wa.me/${phone}?text=${teks}`, '_blank');
+    }
+
+    // Modal Jadwal
+    function openScheduleModal(id = null) {
+      const modal = document.getElementById('modal-schedule');
+      const title = document.getElementById('modal-schedule-title');
+      if (id) {
+        const item = state.schedules.find(s => s.id === id);
+        if (!item) return;
+        title.innerHTML = `<i class="fa-solid fa-pen-to-square text-goldaccent"></i><span>Edit Jadwal Kunjungan</span>`;
+        document.getElementById('sched-id').value = item.id;
+        document.getElementById('sched-tanggal').value = item.tanggal;
+        document.getElementById('sched-spv').value = item.spv;
+        document.getElementById('sched-koridor').value = item.koridor;
+        document.getElementById('sched-lokasi').value = item.lokasi;
+        document.getElementById('sched-agenda').value = item.agenda;
+        document.getElementById('sched-pic').value = item.pic;
+        document.getElementById('sched-status').value = item.status;
+      } else {
+        title.innerHTML = `<i class="fa-solid fa-calendar-plus text-goldaccent"></i><span>Tambah Jadwal Kunjungan</span>`;
+        document.getElementById('form-schedule').reset();
+        document.getElementById('sched-id').value = '';
+        document.getElementById('sched-tanggal').value = '2026-12-23';
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeScheduleModal() {
+      const modal = document.getElementById('modal-schedule');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveSchedule(e) {
+      e.preventDefault();
+      const id = document.getElementById('sched-id').value;
+      const payload = {
+        id: id || 's' + Date.now(),
+        tanggal: document.getElementById('sched-tanggal').value,
+        spv: document.getElementById('sched-spv').value,
+        koridor: document.getElementById('sched-koridor').value.trim(),
+        lokasi: document.getElementById('sched-lokasi').value.trim(),
+        agenda: document.getElementById('sched-agenda').value.trim(),
+        pic: document.getElementById('sched-pic').value.trim() || '-',
+        status: document.getElementById('sched-status').value
+      };
+
+      if (id) {
+        const idx = state.schedules.findIndex(s => s.id === id);
+        if (idx !== -1) state.schedules[idx] = payload;
+        showToast('Jadwal berhasil diperbarui');
+      } else {
+        state.schedules.push(payload);
+        showToast('Jadwal baru berhasil ditambahkan');
+      }
+      saveState();
+      closeScheduleModal();
+      renderAll();
+    }
+
+    // Modal On Boarding
+    function openOnboardingModal(id = null) {
+      const modal = document.getElementById('modal-onboarding');
+      const title = document.getElementById('modal-ob-title');
+      if (id) {
+        const ob = state.onboarding.find(o => o.id === id);
+        if (!ob) return;
+        title.innerHTML = `<i class="fa-solid fa-pen-to-square text-goldaccent"></i><span>Edit Outlet Grand Opening</span>`;
+        document.getElementById('ob-id').value = ob.id;
+        document.getElementById('ob-outlet').value = ob.outlet;
+        document.getElementById('ob-spv').value = ob.spv;
+        document.getElementById('ob-tanggal').value = ob.tanggal;
+      } else {
+        title.innerHTML = `<i class="fa-solid fa-store text-goldaccent"></i><span>Tambah Outlet Grand Opening</span>`;
+        document.getElementById('form-onboarding').reset();
+        document.getElementById('ob-id').value = '';
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeOnboardingModal() {
+      const modal = document.getElementById('modal-onboarding');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveOnboarding(e) {
+      e.preventDefault();
+      const id = document.getElementById('ob-id').value;
+      const payload = {
+        id: id || 'o' + Date.now(),
+        outlet: document.getElementById('ob-outlet').value.trim(),
+        spv: document.getElementById('ob-spv').value,
+        tanggal: document.getElementById('ob-tanggal').value
+      };
+
+      if (id) {
+        const idx = state.onboarding.findIndex(o => o.id === id);
+        if (idx !== -1) state.onboarding[idx] = payload;
+        showToast('Data On Boarding diperbarui');
+      } else {
+        state.onboarding.push(payload);
+        showToast('Outlet baru berhasil ditambahkan');
+      }
+      saveState();
+      closeOnboardingModal();
+      renderAll();
+    }
+
+    // Modal Settings
+    function openSettingsModal() {
+      document.getElementById('set-periode').value = state.settings.periode;
+      document.getElementById('set-wilayah').value = state.settings.wilayah;
+      document.getElementById('set-wa-dimas').value = state.settings.nomorSPV.Dimas || '';
+      document.getElementById('set-wa-candra').value = state.settings.nomorSPV.Candra || '';
+      document.getElementById('set-nama-gm').value = (state.settings.namaPenerima && state.settings.namaPenerima.GM) || 'Bapak/Ibu General Manager';
+      document.getElementById('set-wa-gm').value = state.settings.nomorSPV.GM || '';
+      document.getElementById('set-nama-hrd').value = (state.settings.namaPenerima && state.settings.namaPenerima.HRD) || 'Bapak/Ibu HRD';
+      document.getElementById('set-wa-hrd').value = state.settings.nomorSPV.HRD || '';
+      document.getElementById('set-fonnte-token').value = state.settings.fonnteToken || '';
+      const modal = document.getElementById('modal-settings');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('modal-settings');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveSettings(e) {
+      e.preventDefault();
+      state.settings.periode = document.getElementById('set-periode').value.trim();
+      state.settings.wilayah = document.getElementById('set-wilayah').value.trim();
+      state.settings.nomorSPV.Dimas = document.getElementById('set-wa-dimas').value.trim();
+      state.settings.nomorSPV.Candra = document.getElementById('set-wa-candra').value.trim();
+      state.settings.nomorSPV.GM = document.getElementById('set-wa-gm').value.trim();
+      state.settings.nomorSPV.HRD = document.getElementById('set-wa-hrd').value.trim();
+      state.settings.namaPenerima = state.settings.namaPenerima || {};
+      state.settings.namaPenerima.GM = document.getElementById('set-nama-gm').value.trim() || 'Bapak/Ibu General Manager';
+      state.settings.namaPenerima.HRD = document.getElementById('set-nama-hrd').value.trim() || 'Bapak/Ibu HRD';
+      state.settings.fonnteToken = document.getElementById('set-fonnte-token').value.trim();
+      saveState();
+      closeSettingsModal();
+      renderAll();
+      showToast('Pengaturan header, kontak WA & token disimpan');
+    }
+
+    // Modal Reset
+    function openResetModal() {
+      const modal = document.getElementById('modal-reset');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('modal-reset');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetData() {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      closeResetModal();
+      renderAll();
+      showToast('Data berhasil direset ke kondisi awal', 'fa-rotate-left');
+    }
+
+    // Inisialisasi saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
