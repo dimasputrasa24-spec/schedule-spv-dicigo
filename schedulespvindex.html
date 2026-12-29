@@ -1038,341 +1038,272 @@
       renderWaPreview();
     }
 
-    function renderHeader() {
-      document.getElementById('header-periode').textContent = state.settings.periode;
-      document.getElementById('header-wilayah').textContent = state.settings.wilayah;
-    }
-
     function renderKPI() {
       const total = state.schedules.length;
       const selesai = state.schedules.filter(s => s.status === 'Selesai').length;
-      const persen = total > 0 ? Math.round((selesai / total) * 1000) / 10 : 0;
+      const persen = total > 0 ? Math.round((selesai / total) * 100) : 0;
+      const onboardingCount = state.onboarding.length;
 
       document.getElementById('kpi-total').textContent = total;
       document.getElementById('kpi-selesai').textContent = selesai;
       document.getElementById('kpi-persen').textContent = `${persen}%`;
       document.getElementById('kpi-ratio').textContent = `(${selesai}/${total})`;
       document.getElementById('kpi-progress-bar').style.width = `${persen}%`;
-      document.getElementById('kpi-onboarding').textContent = state.onboarding.length;
+      document.getElementById('kpi-onboarding').textContent = onboardingCount;
     }
 
     function renderSchedules() {
-      const filterSpv = document.getElementById('filter-spv').value;
-      const filterStatus = document.getElementById('filter-status').value;
-      const query = document.getElementById('search-jadwal').value.trim().toLowerCase();
+      const tbody = document.getElementById('schedule-tbody');
+      const emptyEl = document.getElementById('schedule-empty');
+      const spvFilter = document.getElementById('filter-spv').value;
+      const statusFilter = document.getElementById('filter-status').value;
+      const query = (document.getElementById('search-jadwal').value || '').trim().toLowerCase();
 
       const filtered = state.schedules
-        .filter(item => {
-          if (filterSpv !== 'Semua' && item.spv !== filterSpv) return false;
-          if (filterStatus !== 'Semua' && item.status !== filterStatus) return false;
+        .filter(s => {
+          if (spvFilter !== 'Semua' && s.spv !== spvFilter) return false;
+          if (statusFilter !== 'Semua' && s.status !== statusFilter) return false;
           if (query) {
-            const hay = `${item.koridor} ${item.lokasi} ${item.agenda} ${item.pic} ${item.spv}`.toLowerCase();
+            const hay = `${s.lokasi} ${s.koridor} ${s.agenda} ${s.pic} ${s.spv}`.toLowerCase();
             if (!hay.includes(query)) return false;
           }
           return true;
         })
         .sort((a, b) => a.tanggal.localeCompare(b.tanggal) || a.spv.localeCompare(b.spv));
 
-      const tbody = document.getElementById('schedule-tbody');
-      const empty = document.getElementById('schedule-empty');
-
       if (filtered.length === 0) {
         tbody.innerHTML = '';
-        empty.classList.remove('hidden');
+        emptyEl.classList.remove('hidden');
         return;
       }
+      emptyEl.classList.add('hidden');
 
-      empty.classList.add('hidden');
       tbody.innerHTML = filtered.map(item => {
-        const infoTgl = formatTanggalIndo(item.tanggal);
-        const isRedDate = item.koridor.toLowerCase().includes('tanggal merah') || item.lokasi.toLowerCase().includes('tanggal merah');
-        const rowBg = isRedDate ? 'bg-rose-50/90 hover:bg-rose-100/70' : 'hover:bg-slate-50/80';
-        const spvBadge = item.spv === 'Dimas'
-          ? 'bg-sky-50 text-sky-700 border border-sky-200'
-          : 'bg-teal-50 text-teal-700 border border-teal-200';
-        const statusBadge = item.status === 'Selesai'
-          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
-          : 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100';
-        const statusIcon = item.status === 'Selesai' ? 'fa-circle-check' : 'fa-clock';
+        const info = formatTanggalIndo(item.tanggal);
+        const isHoliday = item.koridor.toLowerCase().includes('tanggal merah') || item.lokasi.toLowerCase().includes('tanggal merah');
+        const rowCls = isHoliday ? 'bg-rose-50/70 text-rose-700' : 'hover:bg-slate-50/80';
+        const statusCls = item.status === 'Selesai'
+          ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
+          : 'bg-amber-100 text-amber-800 hover:bg-amber-200';
+        const spvCls = item.spv === 'Dimas'
+          ? 'bg-sky-100 text-sky-800'
+          : 'bg-tealcorp-soft text-tealcorp-dark';
 
         return `
-          <tr class="${rowBg} transition-colors">
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              <div class="font-semibold text-slate-800">${infoTgl.tanggal}</div>
-              <div class="text-[11px] text-slate-500">${infoTgl.hari}</div>
+          <tr class="${rowCls}">
+            <td class="py-3 px-4 whitespace-nowrap">
+              <div class="font-semibold">${info.tanggal}</div>
+              <div class="text-xs text-slate-400">${info.hari}</div>
             </td>
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${spvBadge}">${item.spv}</span>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${spvCls}">${item.spv}</span>
             </td>
-            <td class="py-3.5 px-4 whitespace-nowrap font-medium ${isRedDate ? 'text-rose-700' : 'text-slate-700'}">
-              ${item.koridor}
-            </td>
-            <td class="py-3.5 px-4 font-bold ${isRedDate ? 'text-rose-700' : 'text-tealcorp-dark'}">
-              ${item.lokasi}
-            </td>
-            <td class="py-3.5 px-4 ${isRedDate ? 'text-rose-600 font-medium' : 'text-slate-600'}">
-              ${item.agenda}
-            </td>
-            <td class="py-3.5 px-4 whitespace-nowrap text-slate-500 text-xs">
-              ${item.pic || '-'}
-            </td>
-            <td class="py-3.5 px-4 text-center whitespace-nowrap">
-              <button onclick="toggleScheduleStatus('${item.id}')" title="Klik untuk ubah status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition ${statusBadge}">
-                <i class="fa-solid ${statusIcon}"></i>
+            <td class="py-3 px-4 whitespace-nowrap font-medium">${item.koridor}</td>
+            <td class="py-3 px-4 font-bold text-tealcorp-dark">${item.lokasi}</td>
+            <td class="py-3 px-4">${item.agenda}</td>
+            <td class="py-3 px-4 text-slate-600">${item.pic || '-'}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <button onclick="toggleStatus('${item.id}')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${statusCls}">
+                <i class="fa-solid ${item.status === 'Selesai' ? 'fa-circle-check' : 'fa-clock'}"></i>
                 <span>${item.status}</span>
               </button>
             </td>
-            <td class="py-3.5 px-4 text-center whitespace-nowrap">
-              <div class="inline-flex items-center gap-1">
-                <button onclick="openScheduleModal('${item.id}')" title="Edit" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-tealcorp-soft hover:text-tealcorp-dark transition cursor-pointer">
-                  <i class="fa-solid fa-pen-to-square text-xs"></i>
-                </button>
-                <button onclick="deleteSchedule('${item.id}')" title="Hapus" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer">
-                  <i class="fa-solid fa-trash-can text-xs"></i>
-                </button>
-              </div>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <button onclick="openScheduleModal('${item.id}')" class="p-1.5 text-slate-500 hover:text-tealcorp-dark cursor-pointer" title="Edit">
+                <i class="fa-regular fa-pen-to-square"></i>
+              </button>
+              <button onclick="deleteSchedule('${item.id}')" class="p-1.5 text-slate-500 hover:text-rose-600 cursor-pointer" title="Hapus">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    // Navigasi Tab
-    function switchTab(tab) {
-      ['jadwal', 'outlets', 'onboarding', 'wa'].forEach((t) => {
-        const section = document.getElementById(`tab-${t}`);
-        const btn = document.getElementById(`tab-btn-${t}`);
-        if (section) section.classList.toggle('hidden', t !== tab);
-        if (btn) btn.classList.toggle('active', t === tab);
-      });
-      if (tab === 'outlets') renderOutlets();
-      if (tab === 'wa') renderWaPreview();
+    function toggleStatus(id) {
+      const item = state.schedules.find(s => s.id === id);
+      if (!item) return;
+      item.status = item.status === 'Selesai' ? 'Dijadwalkan' : 'Selesai';
+      saveState();
+      renderAll();
+      showToast(`Status ${item.lokasi} diubah ke ${item.status}`);
     }
 
-    // Cek apakah outlet sudah dikunjungi (otomatis dari jadwal Selesai atau ditandai manual)
+    function deleteSchedule(id) {
+      state.schedules = state.schedules.filter(s => s.id !== id);
+      saveState();
+      renderAll();
+      showToast('Jadwal dihapus', 'fa-trash-can');
+    }
+
     function isOutletVisited(outlet) {
       if (outlet.visitedManual) return true;
-      const cleanName = outlet.name.replace(/^Dicigo\s+/i, '').trim().toLowerCase();
-      return state.schedules.some(s => {
-        if (s.status !== 'Selesai') return false;
-        const loc = (s.lokasi || '').toLowerCase();
-        return loc.includes(cleanName) || loc.includes(outlet.name.toLowerCase());
-      });
+      const target = (outlet.name || '').trim().toLowerCase();
+      return state.schedules.some(s => s.status === 'Selesai' && (s.lokasi || '').trim().toLowerCase() === target);
     }
 
-    // Toggle status kunjungan manual pada Daftar Outlet
+    function renderOutlets() {
+      const tbody = document.getElementById('outlet-tbody');
+      const emptyEl = document.getElementById('outlet-empty');
+      const datalist = document.getElementById('outlet-datalist');
+      const outlets = Array.isArray(state.outlets) ? state.outlets : [];
+
+      if (datalist) {
+        datalist.innerHTML = outlets.map(o => `<option value="${o.name}"></option>`).join('');
+      }
+
+      const visitedCount = outlets.filter(isOutletVisited).length;
+      document.getElementById('outlet-stat-total').textContent = outlets.length;
+      document.getElementById('outlet-stat-visited').textContent = visitedCount;
+      document.getElementById('outlet-stat-unvisited').textContent = Math.max(0, outlets.length - visitedCount);
+
+      const areaFilter = document.getElementById('filter-outlet-area').value;
+      const spvFilter = document.getElementById('filter-outlet-spv').value;
+      const statusFilter = document.getElementById('filter-outlet-status').value;
+      const query = (document.getElementById('search-outlet').value || '').trim().toLowerCase();
+
+      const filtered = outlets.filter(o => {
+        if (areaFilter !== 'Semua' && o.area !== areaFilter) return false;
+        if (spvFilter !== 'Semua' && o.spv !== spvFilter) return false;
+        const visited = isOutletVisited(o);
+        if (statusFilter === 'Sudah' && !visited) return false;
+        if (statusFilter === 'Belum' && visited) return false;
+        if (query && !`${o.name} ${o.area} ${o.spv}`.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map((o, idx) => {
+        const visited = isOutletVisited(o);
+        const badgeCls = visited
+          ? 'bg-emerald-100 text-emerald-700'
+          : 'bg-amber-100 text-amber-800';
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-3 px-4 text-center text-slate-400 font-semibold">${idx + 1}</td>
+            <td class="py-3 px-4 whitespace-nowrap text-slate-600">${o.area}</td>
+            <td class="py-3 px-4 font-bold text-tealcorp-dark">${o.name}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${o.spv}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${badgeCls}">
+                <i class="fa-solid ${visited ? 'fa-circle-check' : 'fa-clock'}"></i>
+                ${visited ? 'Sudah Dikunjungi' : 'Belum Dikunjungi'}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <button onclick="toggleOutletVisited('${o.id}')" class="px-3 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">
+                ${visited ? 'Tandai Belum' : 'Tandai Selesai'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     function toggleOutletVisited(id) {
       const outlet = state.outlets.find(o => o.id === id);
       if (!outlet) return;
       outlet.visitedManual = !outlet.visitedManual;
       saveState();
       renderOutlets();
-      showToast(`${outlet.name} ditandai ${outlet.visitedManual ? 'Sudah Dikunjungi' : 'mengikuti status jadwal'}`);
+      showToast(`Status ${outlet.name} diperbarui`);
     }
 
-    // Buka modal Tambah Jadwal dengan data outlet terisi otomatis
-    function quickScheduleOutlet(outletId) {
-      const outlet = (state.outlets || []).find(o => o.id === outletId);
-      if (!outlet) return;
-      openScheduleModal();
-      document.getElementById('sched-spv').value = outlet.spv;
-      document.getElementById('sched-koridor').value = outlet.area.replace(/^Area\s+/i, '');
-      document.getElementById('sched-lokasi').value = outlet.name;
-      document.getElementById('sched-agenda').value = 'Visit dan refreshment web';
-      document.getElementById('sched-pic').value = 'Leader Outlet/Crew staff';
-    }
-
-    // Render tabel Daftar Outlet & statistik kunjungan
-    function renderOutlets() {
-      const tbody = document.getElementById('outlet-tbody');
-      const empty = document.getElementById('outlet-empty');
-      if (!tbody || !empty) return;
-
-      const outlets = state.outlets || [];
-      const datalist = document.getElementById('outlet-datalist');
-      if (datalist) {
-        datalist.innerHTML = outlets.map(o => `<option value="${o.name}">${o.area} (${o.spv})</option>`).join('');
-      }
-
-      const visitedCount = outlets.filter(o => isOutletVisited(o)).length;
-      const totalCount = outlets.length;
-      const tabCountEl = document.getElementById('tab-outlet-count');
-      if (tabCountEl) tabCountEl.textContent = totalCount;
-      const statTotal = document.getElementById('outlet-stat-total');
-      if (statTotal) statTotal.textContent = totalCount;
-      const statVisited = document.getElementById('outlet-stat-visited');
-      if (statVisited) statVisited.textContent = visitedCount;
-      const statUnvisited = document.getElementById('outlet-stat-unvisited');
-      if (statUnvisited) statUnvisited.textContent = totalCount - visitedCount;
-
-      const filterArea = document.getElementById('filter-outlet-area').value;
-      const filterSpv = document.getElementById('filter-outlet-spv').value;
-      const filterStatus = document.getElementById('filter-outlet-status').value;
-      const query = document.getElementById('search-outlet').value.trim().toLowerCase();
-
-      const filtered = outlets.filter(o => {
-        const visited = isOutletVisited(o);
-        if (filterArea !== 'Semua' && o.area !== filterArea) return false;
-        if (filterSpv !== 'Semua' && o.spv !== filterSpv) return false;
-        if (filterStatus === 'Sudah' && !visited) return false;
-        if (filterStatus === 'Belum' && visited) return false;
-        if (query) {
-          const hay = `${o.name} ${o.area} ${o.spv}`.toLowerCase();
-          if (!hay.includes(query)) return false;
-        }
-        return true;
-      });
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = '';
-        empty.classList.remove('hidden');
-        return;
-      }
-
-      empty.classList.add('hidden');
-      tbody.innerHTML = filtered.map((o, idx) => {
-        const visited = isOutletVisited(o);
-        const spvBadge = o.spv === 'Dimas'
-          ? 'bg-sky-50 text-sky-700 border border-sky-200'
-          : 'bg-teal-50 text-teal-700 border border-teal-200';
-        const statusBadge = visited
-          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
-          : 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100';
-        const statusIcon = visited ? 'fa-circle-check' : 'fa-clock';
-        const statusText = visited ? 'Sudah Dikunjungi' : 'Belum Dikunjungi';
-
-        return `
-          <tr class="hover:bg-slate-50/80 transition-colors">
-            <td class="py-3 px-4 text-center text-slate-400 text-xs font-semibold">${idx + 1}</td>
-            <td class="py-3 px-4 whitespace-nowrap text-slate-600 font-medium">${o.area}</td>
-            <td class="py-3 px-4 font-bold text-tealcorp-dark">${o.name}</td>
-            <td class="py-3 px-4 whitespace-nowrap">
-              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${spvBadge}">${o.spv}</span>
-            </td>
-            <td class="py-3 px-4 text-center whitespace-nowrap">
-              <button onclick="toggleOutletVisited('${o.id}')" title="Klik untuk tandai manual" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition ${statusBadge}">
-                <i class="fa-solid ${statusIcon}"></i>
-                <span>${statusText}</span>
-              </button>
-            </td>
-            <td class="py-3 px-4 text-center whitespace-nowrap">
-              <button onclick="quickScheduleOutlet('${o.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-tealcorp-soft hover:bg-teal-100 text-tealcorp-dark text-xs font-semibold transition cursor-pointer">
-                <i class="fa-solid fa-calendar-plus"></i>
-                <span>Jadwalkan</span>
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    // Toggle status eksekusi pada Jadwal Kunjungan (Selesai <-> Dijadwalkan)
-    function toggleScheduleStatus(id) {
-      const item = state.schedules.find(s => s.id === id);
-      if (!item) return;
-      item.status = item.status === 'Selesai' ? 'Dijadwalkan' : 'Selesai';
-      saveState();
-      renderAll();
-      showToast(`Status ${item.lokasi} diubah menjadi ${item.status}`);
-    }
-
-    // Hapus Jadwal Kunjungan
-    function deleteSchedule(id) {
-      state.schedules = state.schedules.filter(s => s.id !== id);
-      saveState();
-      renderAll();
-      showToast('Jadwal berhasil dihapus');
-    }
-
-    // Render kartu On Boarding Grand Opening
     function renderOnboarding() {
       const grid = document.getElementById('onboarding-grid');
-      const empty = document.getElementById('onboarding-empty');
-      if (!grid || !empty) return;
-
-      const items = [...(state.onboarding || [])].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
-      if (items.length === 0) {
+      const emptyEl = document.getElementById('onboarding-empty');
+      if (!state.onboarding || state.onboarding.length === 0) {
         grid.innerHTML = '';
-        empty.classList.remove('hidden');
+        emptyEl.classList.remove('hidden');
         return;
       }
+      emptyEl.classList.add('hidden');
 
-      empty.classList.add('hidden');
-      grid.innerHTML = items.map(ob => {
-        const infoTgl = formatTanggalIndo(ob.tanggal);
-        const cd = getCountdownInfo(ob.tanggal);
-        const spvBadge = ob.spv === 'Dimas'
-          ? 'bg-sky-50 text-sky-700 border border-sky-200'
-          : 'bg-teal-50 text-teal-700 border border-teal-200';
-
-        return `
-          <div class="bg-slate-50/70 rounded-2xl p-4 border border-slate-200/80 hover:border-tealcorp-mid/50 hover:shadow-sm transition flex flex-col justify-between gap-3">
-            <div class="flex items-start justify-between gap-2">
+      grid.innerHTML = state.onboarding
+        .slice()
+        .sort((a, b) => a.tanggal.localeCompare(b.tanggal))
+        .map(ob => {
+          const info = formatTanggalIndo(ob.tanggal);
+          const cd = getCountdownInfo(ob.tanggal);
+          return `
+            <div class="rounded-2xl border border-slate-200/80 p-4 bg-slate-50/50 flex flex-col justify-between gap-3">
               <div>
-                <h3 class="font-bold text-tealcorp-dark text-base leading-snug">${ob.outlet}</h3>
-                <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${spvBadge}">SPV: ${ob.spv}</span>
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${cd.cls}">${cd.label}</span>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${cd.cls}">${cd.label}</span>
+                  <span class="text-xs font-bold text-tealcorp-mid">PIC: ${ob.spv}</span>
                 </div>
+                <h3 class="text-base font-extrabold text-tealcorp-dark mt-2.5">${ob.outlet}</h3>
+                <p class="text-xs text-slate-500 mt-1"><i class="fa-regular fa-calendar mr-1"></i>${info.hari}, ${info.tanggal}</p>
               </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button onclick="openOnboardingModal('${ob.id}')" title="Edit" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-tealcorp-soft hover:text-tealcorp-dark transition cursor-pointer">
-                  <i class="fa-solid fa-pen-to-square text-xs"></i>
-                </button>
-                <button onclick="deleteOnboarding('${ob.id}')" title="Hapus" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer">
-                  <i class="fa-solid fa-trash-can text-xs"></i>
-                </button>
+              <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/70">
+                <button onclick="openOnboardingModal('${ob.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 cursor-pointer">Edit</button>
+                <button onclick="deleteOnboarding('${ob.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer">Hapus</button>
               </div>
             </div>
-            <div class="pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs text-slate-600">
-              <span class="inline-flex items-center gap-1.5">
-                <i class="fa-regular fa-calendar-check text-goldaccent"></i>
-                <span>Target GO</span>
-              </span>
-              <span class="font-bold text-slate-800">${infoTgl.hari}, ${infoTgl.tanggal}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
     }
 
-    // Hapus On Boarding
     function deleteOnboarding(id) {
-      state.onboarding = state.onboarding.filter((o) => o.id !== id);
+      state.onboarding = state.onboarding.filter(o => o.id !== id);
       saveState();
       renderAll();
-      showToast('Data On Boarding berhasil dihapus');
+      showToast('Outlet On Boarding dihapus', 'fa-trash-can');
     }
 
-    // Helper: Sapaan waktu formal
-    function getSalamWaktu() {
-      const jam = new Date().getHours();
-      if (jam < 11) return 'Selamat pagi';
-      if (jam < 15) return 'Selamat siang';
-      if (jam < 18) return 'Selamat sore';
-      return 'Selamat malam';
+    function switchTab(tabName) {
+      ['jadwal', 'outlets', 'onboarding', 'wa'].forEach(name => {
+        const sec = document.getElementById(`tab-${name}`);
+        const btn = document.getElementById(`tab-btn-${name}`);
+        if (sec) sec.classList.toggle('hidden', name !== tabName);
+        if (btn) btn.classList.toggle('active', name === tabName);
+      });
     }
 
-    // WhatsApp Generator
     function selectWaTarget(target) {
       activeWaSPV = target;
       document.querySelectorAll('.wa-spv-btn').forEach(btn => {
-        btn.classList.remove('bg-tealcorp-dark', 'text-white', 'border-tealcorp-dark');
-        btn.classList.add('bg-white', 'text-slate-600', 'border-slate-200');
+        const isActive = btn.id === `wa-spv-${target}`;
+        btn.classList.toggle('active', isActive);
+        btn.classList.toggle('border-tealcorp-dark', isActive);
+        btn.classList.toggle('bg-tealcorp-dark', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('border-slate-200', !isActive);
+        btn.classList.toggle('bg-white', !isActive);
+        btn.classList.toggle('text-slate-600', !isActive);
       });
-      const activeBtn = document.getElementById(`wa-spv-${target}`);
-      if (activeBtn) {
-        activeBtn.classList.remove('bg-white', 'text-slate-600', 'border-slate-200');
-        activeBtn.classList.add('bg-tealcorp-dark', 'text-white', 'border-tealcorp-dark');
-      }
       renderWaPreview();
     }
 
-    function updateWaTugas(val) {
+    function updateWaTugas(value) {
       if (activeWaSPV === 'Dimas' || activeWaSPV === 'Candra') {
-        state.tugasMingguIni[activeWaSPV] = val;
+        state.tugasMingguIni[activeWaSPV] = value;
         saveState();
         renderWaPreview(true);
+      }
+    }
+
+    function getSalamWaktu() {
+      const hour = new Date().getHours();
+      if (hour < 11) return 'Selamat pagi';
+      if (hour < 15) return 'Selamat siang';
+      if (hour < 18) return 'Selamat sore';
+      return 'Selamat malam';
+    }
+
+    function renderHeader() {
+      document.getElementById('header-periode').textContent = state.settings.periode;
+      document.getElementById('header-wilayah').textContent = state.settings.wilayah;
+      const tabCountEl = document.getElementById('tab-outlet-count');
+      if (tabCountEl && Array.isArray(state.outlets)) {
+        tabCountEl.textContent = state.outlets.length;
       }
     }
 
