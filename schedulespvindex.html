@@ -1,5 +1,571 @@
-<!-- ... existing code ... -->
-      <form id="form-schedule" onsubmit="saveSchedule(event)" class="p-5 space-y-4">
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dicigo Operasional — Schedule SPV Area</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            tealcorp: {
+              dark: '#0f4c5c',
+              mid: '#1b7a8c',
+              light: '#2a9d8f',
+              soft: '#e6f4f1',
+            },
+            goldaccent: '#e09f3e',
+            bgsoft: '#f4f7f8',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f4f7f8;
+      color: #1e293b;
+      font-family: 'Inter', sans-serif;
+    }
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background-color: #0f4c5c;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(15, 76, 92, 0.2);
+    }
+    .kpi-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(15, 76, 92, 0.08), 0 8px 10px -6px rgba(15, 76, 92, 0.04);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- LOGIN LOCK SCREEN -->
+  <div id="login-overlay" class="fixed inset-0 z-[100] flex items-center justify-center bg-gradient-to-br from-[#0f4c5c] via-[#145e70] to-[#1b7a8c] p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 sm:p-8 fade-in">
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 rounded-2xl bg-tealcorp-soft text-tealcorp-dark mx-auto flex items-center justify-center text-3xl mb-3 shadow-inner">
+          <i class="fa-solid fa-lock text-tealcorp-dark"></i>
+        </div>
+        <h2 class="text-2xl font-extrabold text-tealcorp-dark">Akses Terkunci</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">Dicigo Operasional — Schedule SPV Area</p>
+      </div>
+      <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">ID Pengguna</label>
+          <div class="relative">
+            <i class="fa-solid fa-user text-slate-400 text-sm absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input type="text" id="login-id" required autocomplete="username" placeholder="Masukkan ID (admin)" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
+          <div class="relative">
+            <i class="fa-solid fa-key text-slate-400 text-sm absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input type="password" id="login-pass" required autocomplete="current-password" placeholder="Masukkan Password" class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            <button type="button" onclick="toggleLoginPassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
+              <i id="login-eye-icon" class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        <div id="login-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 flex items-center gap-2">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span>ID atau Password salah. Silakan coba lagi.</span>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-tealcorp-dark hover:bg-tealcorp-mid text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span>Masuk ke Website</span>
+        </button>
+      </form>
+      <p class="text-[11px] text-center text-slate-400 mt-5">
+        Halaman ini dilindungi. Hanya pemilik yang dapat mengakses.
+      </p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white bg-tealcorp-dark transition-all duration-300">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-goldaccent"></i>
+    <span id="toast-msg">Berhasil disimpan</span>
+  </div>
+
+  <!-- Header Banner -->
+  <header class="bg-gradient-to-r from-[#0f4c5c] via-[#145e70] to-[#1b7a8c] text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0 backdrop-blur-sm">
+            <i class="fa-solid fa-clipboard-list text-2xl text-goldaccent"></i>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">
+              Dicigo Operasional — Schedule SPV Area
+            </h1>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-xs sm:text-sm text-white/85">
+              <span class="inline-flex items-center gap-1.5">
+                <i class="fa-regular fa-calendar text-goldaccent"></i>
+                <span id="header-periode">22/12/2026 - 25/12/2026</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-map-location-dot text-goldaccent"></i>
+                <span id="header-wilayah">Jabodetabek & Sekitarnya</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="cloud-sync-badge" title="Status sinkronisasi Google Sheets" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-[11px] sm:text-xs font-semibold text-white/90">
+            <i id="cloud-sync-icon" class="fa-solid fa-hard-drive text-white/70"></i>
+            <span id="cloud-sync-text">Lokal</span>
+          </span>
+          <button onclick="openSettingsModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs sm:text-sm font-medium transition cursor-pointer">
+            <i class="fa-solid fa-sliders"></i>
+            <span>Edit Info Header</span>
+          </button>
+          <button onclick="syncFromCloud(true)" title="Tarik data terbaru dari Google Sheets" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/80 hover:bg-emerald-500 text-white text-xs sm:text-sm font-medium transition cursor-pointer">
+            <i class="fa-solid fa-rotate"></i>
+            <span class="hidden sm:inline">Sinkron</span>
+          </button>
+          <button onclick="openResetModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-rose-500/80 hover:bg-rose-500 text-white text-xs sm:text-sm font-medium transition cursor-pointer">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>Reset Data</span>
+          </button>
+          <button onclick="handleLogout()" title="Kunci kembali website" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900/40 hover:bg-slate-900/60 border border-white/20 text-white text-xs sm:text-sm font-medium transition cursor-pointer">
+            <i class="fa-solid fa-lock"></i>
+            <span>Kunci</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="kpi-card bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Rencana</span>
+          <span class="w-9 h-9 rounded-xl bg-tealcorp-soft text-tealcorp-dark flex items-center justify-center">
+            <i class="fa-solid fa-route"></i>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div class="text-3xl font-extrabold text-tealcorp-dark" id="kpi-total">0</div>
+          <p class="text-xs text-slate-500 mt-1">Agenda kunjungan terjadwal</p>
+        </div>
+      </div>
+
+      <div class="kpi-card bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Kunjungan Selesai</span>
+          <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i class="fa-solid fa-circle-check"></i>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div class="text-3xl font-extrabold text-emerald-600" id="kpi-selesai">0</div>
+          <p class="text-xs text-slate-500 mt-1">Tuntas dieksekusi di lapangan</p>
+        </div>
+      </div>
+
+      <div class="kpi-card bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Persentase Realisasi</span>
+          <span class="w-9 h-9 rounded-xl bg-amber-50 text-goldaccent flex items-center justify-center">
+            <i class="fa-solid fa-chart-line"></i>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div class="flex items-baseline gap-2">
+            <span class="text-3xl font-extrabold text-tealcorp-mid" id="kpi-persen">0%</span>
+            <span class="text-xs font-medium text-slate-400" id="kpi-ratio">(0/0)</span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2.5 mt-2.5 overflow-hidden">
+            <div id="kpi-progress-bar" class="bg-gradient-to-r from-[#0f4c5c] to-[#2a9d8f] h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-card bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">On Boarding GO</span>
+          <span class="w-9 h-9 rounded-xl bg-orange-50 text-goldaccent flex items-center justify-center">
+            <i class="fa-solid fa-rocket"></i>
+          </span>
+        </div>
+        <div class="mt-3">
+          <div class="text-3xl font-extrabold text-goldaccent" id="kpi-onboarding">0</div>
+          <p class="text-xs text-slate-500 mt-1">Persiapan Grand Opening outlet baru</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-white rounded-2xl p-1.5 border border-slate-200/80 shadow-sm flex flex-wrap gap-1.5">
+      <button id="tab-btn-jadwal" onclick="switchTab('jadwal')" class="tab-btn active flex-1 min-w-[140px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+        <i class="fa-solid fa-calendar-days"></i>
+        <span>Jadwal Kunjungan</span>
+      </button>
+      <button id="tab-btn-outlets" onclick="switchTab('outlets')" class="tab-btn flex-1 min-w-[150px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+        <i class="fa-solid fa-list-check"></i>
+        <span>Daftar Outlet (<span id="tab-outlet-count">49</span>)</span>
+      </button>
+      <button id="tab-btn-onboarding" onclick="switchTab('onboarding')" class="tab-btn flex-1 min-w-[160px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+        <i class="fa-solid fa-store"></i>
+        <span>On Boarding Grand Opening</span>
+      </button>
+      <button id="tab-btn-wa" onclick="switchTab('wa')" class="tab-btn flex-1 min-w-[140px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+        <i class="fa-brands fa-whatsapp text-lg"></i>
+        <span>Kirim Laporan WA</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: JADWAL KUNJUNGAN -->
+    <section id="tab-jadwal" class="fade-in space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="relative">
+              <i class="fa-solid fa-user-tie text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <select id="filter-spv" onchange="renderSchedules()" class="pl-8 pr-7 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+                <option value="Semua">Semua SPV</option>
+                <option value="Dimas">Dimas</option>
+                <option value="Candra">Candra</option>
+              </select>
+            </div>
+            <div class="relative">
+              <i class="fa-solid fa-filter text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <select id="filter-status" onchange="renderSchedules()" class="pl-8 pr-7 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+                <option value="Semua">Semua Status</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Dijadwalkan">Dijadwalkan</option>
+              </select>
+            </div>
+            <div class="relative flex-1 min-w-[200px]">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="search-jadwal" oninput="renderSchedules()" type="text" placeholder="Cari outlet, koridor, agenda..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            </div>
+          </div>
+
+          <button onclick="openScheduleModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-tealcorp-dark hover:bg-tealcorp-mid text-white text-sm font-semibold shadow-sm transition cursor-pointer shrink-0">
+            <i class="fa-solid fa-plus"></i>
+            <span>Tambah Jadwal</span>
+          </button>
+        </div>
+
+        <div class="px-5 py-2.5 bg-tealcorp-soft/60 border-b border-tealcorp-soft text-xs text-tealcorp-dark flex items-center gap-2">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>Tips: Klik langsung lencana status (<strong>Selesai</strong> / <strong>Dijadwalkan</strong>) untuk mengubah status. Bisa 2 outlet/hari &amp; jadwal Kantor/HO, Libur, atau Tanggal Merah.</span>
+        </div>
+
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/80 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3.5 px-4 whitespace-nowrap">Tanggal</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">SPV Area</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">Koridor / Wilayah</th>
+                <th class="py-3.5 px-4 min-w-[160px]">Nama Outlet / Lokasi</th>
+                <th class="py-3.5 px-4 min-w-[200px]">Agenda / Fokus Kunjungan</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">PIC / Mitra</th>
+                <th class="py-3.5 px-4 text-center whitespace-nowrap">Status Eksekusi</th>
+                <th class="py-3.5 px-4 text-center whitespace-nowrap">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="schedule-empty" class="hidden py-12 text-center text-slate-400">
+          <i class="fa-regular fa-calendar-xmark text-4xl mb-2 text-slate-300"></i>
+          <p class="text-sm font-medium">Tidak ada jadwal yang sesuai filter.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DAFTAR OUTLET -->
+    <section id="tab-outlets" class="hidden fade-in space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Outlet</p>
+            <p class="text-2xl font-extrabold text-tealcorp-dark mt-0.5" id="outlet-stat-total">49</p>
+          </div>
+          <span class="w-10 h-10 rounded-xl bg-tealcorp-soft text-tealcorp-dark flex items-center justify-center text-lg">
+            <i class="fa-solid fa-store"></i>
+          </span>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Sudah Dikunjungi</p>
+            <p class="text-2xl font-extrabold text-emerald-600 mt-0.5" id="outlet-stat-visited">0</p>
+          </div>
+          <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-circle-check"></i>
+          </span>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Belum Dikunjungi</p>
+            <p class="text-2xl font-extrabold text-amber-600 mt-0.5" id="outlet-stat-unvisited">49</p>
+          </div>
+          <span class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-clock"></i>
+          </span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="relative">
+              <i class="fa-solid fa-map-pin text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <select id="filter-outlet-area" onchange="renderOutlets()" class="pl-8 pr-7 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+                <option value="Semua">Semua Area</option>
+                <option value="Area Bekasi">Area Bekasi</option>
+                <option value="Area Jakarta">Area Jakarta</option>
+                <option value="Tangerang">Tangerang</option>
+                <option value="Samarinda">Samarinda</option>
+                <option value="Semarang">Semarang</option>
+                <option value="Sumedang">Sumedang</option>
+                <option value="Serang">Serang</option>
+                <option value="Depok">Depok</option>
+              </select>
+            </div>
+            <div class="relative">
+              <i class="fa-solid fa-user-tie text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <select id="filter-outlet-spv" onchange="renderOutlets()" class="pl-8 pr-7 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+                <option value="Semua">Semua SPV</option>
+                <option value="Dimas">Dimas</option>
+                <option value="Candra">Candra</option>
+              </select>
+            </div>
+            <div class="relative">
+              <i class="fa-solid fa-filter text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <select id="filter-outlet-status" onchange="renderOutlets()" class="pl-8 pr-7 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+                <option value="Semua">Semua Status</option>
+                <option value="Belum">Belum Dikunjungi</option>
+                <option value="Sudah">Sudah Dikunjungi</option>
+              </select>
+            </div>
+            <div class="relative flex-1 min-w-[180px]">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="search-outlet" oninput="renderOutlets()" type="text" placeholder="Cari nama outlet..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            </div>
+          </div>
+          <div class="text-xs text-slate-500 flex items-center gap-1.5 shrink-0">
+            <i class="fa-solid fa-circle-info text-tealcorp-mid"></i>
+            <span>Status otomatis <strong>Sudah Dikunjungi</strong> jika ada jadwal Selesai.</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/80 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3.5 px-4 whitespace-nowrap w-12 text-center">No</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">Area Outlet</th>
+                <th class="py-3.5 px-4 min-w-[200px]">Nama Outlet</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">SPV Penanggung Jawab</th>
+                <th class="py-3.5 px-4 text-center whitespace-nowrap">Status Kunjungan</th>
+                <th class="py-3.5 px-4 text-center whitespace-nowrap">Aksi Cepat</th>
+              </tr>
+            </thead>
+            <tbody id="outlet-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="outlet-empty" class="hidden py-12 text-center text-slate-400">
+          <i class="fa-solid fa-store-slash text-4xl mb-2 text-slate-300"></i>
+          <p class="text-sm font-medium">Tidak ada outlet yang sesuai filter.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ON BOARDING GRAND OPENING -->
+    <section id="tab-onboarding" class="hidden fade-in space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-bold text-tealcorp-dark flex items-center gap-2">
+              <i class="fa-solid fa-rocket text-goldaccent"></i>
+              Jadwal On Boarding Grand Opening
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pantau hitungan mundur pembukaan outlet baru dan penanggung jawab SPV Area.</p>
+          </div>
+          <button onclick="openOnboardingModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-tealcorp-dark hover:bg-tealcorp-mid text-white text-sm font-semibold shadow-sm transition cursor-pointer shrink-0">
+            <i class="fa-solid fa-plus"></i>
+            <span>Tambah Outlet Baru</span>
+          </button>
+        </div>
+        <div id="onboarding-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-5"></div>
+        <div id="onboarding-empty" class="hidden py-12 text-center text-slate-400">
+          <i class="fa-solid fa-store-slash text-4xl mb-2 text-slate-300"></i>
+          <p class="text-sm font-medium">Belum ada jadwal On Boarding Grand Opening.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: KIRIM LAPORAN WA -->
+    <section id="tab-wa" class="hidden fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+            <h2 class="text-lg font-bold text-tealcorp-dark flex items-center gap-2">
+              <i class="fa-brands fa-whatsapp text-emerald-500 text-xl"></i>
+              Konfigurasi Pesan WA
+            </h2>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Pilih Penerima Laporan</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="wa-spv-Dimas" onclick="selectWaTarget('Dimas')" class="wa-spv-btn active flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-tealcorp-dark bg-tealcorp-dark text-white font-semibold text-sm transition cursor-pointer">
+                  <i class="fa-solid fa-user-check"></i>
+                  <span>SPV Dimas</span>
+                </button>
+                <button type="button" id="wa-spv-Candra" onclick="selectWaTarget('Candra')" class="wa-spv-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-tealcorp-mid font-semibold text-sm transition cursor-pointer">
+                  <i class="fa-solid fa-user"></i>
+                  <span>SPV Candra</span>
+                </button>
+                <button type="button" id="wa-spv-GM" onclick="selectWaTarget('GM')" class="wa-spv-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-tealcorp-mid font-semibold text-sm transition cursor-pointer">
+                  <i class="fa-solid fa-user-tie"></i>
+                  <span>General Manager</span>
+                </button>
+                <button type="button" id="wa-spv-HRD" onclick="selectWaTarget('HRD')" class="wa-spv-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-tealcorp-mid font-semibold text-sm transition cursor-pointer">
+                  <i class="fa-solid fa-building-user"></i>
+                  <span>HRD</span>
+                </button>
+              </div>
+              <div class="mt-2.5 flex items-center justify-between text-xs text-slate-500">
+                <span>Nomor tujuan: <strong id="wa-target-phone" class="text-tealcorp-dark">6289605996718</strong></span>
+                <button type="button" onclick="openSettingsModal()" class="text-tealcorp-mid hover:underline font-semibold cursor-pointer">
+                  <i class="fa-solid fa-pen text-[10px]"></i> Atur Kontak
+                </button>
+              </div>
+            </div>
+
+            <div id="wa-tugas-container">
+              <label for="wa-tugas-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                Tugas Baru Minggu Ini (Bisa Diedit)
+              </label>
+              <textarea id="wa-tugas-input" oninput="updateWaTugas(this.value)" rows="4" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid leading-relaxed" placeholder="Tulis pesan atau tugas prioritas minggu ini..."></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <button onclick="copyWaMessage()" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-tealcorp-mid hover:bg-tealcorp-dark text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                <i class="fa-regular fa-copy"></i>
+                <span>Salin Pesan</span>
+              </button>
+              <button onclick="openWhatsApp()" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                <i class="fa-brands fa-whatsapp text-base"></i>
+                <span>Buka wa.me</span>
+              </button>
+            </div>
+
+            <button id="btn-fonnte-single" onclick="sendSingleViaFonnte()" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+              <i class="fa-solid fa-paper-plane text-goldaccent"></i>
+              <span>Kirim via Fonnte API</span>
+            </button>
+
+            <div class="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button onclick="sendToGMAndHRD()" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition cursor-pointer">
+                <i class="fa-solid fa-user-tie"></i>
+                <span>Kirim ke GM &amp; HRD</span>
+              </button>
+              <button onclick="sendToAllViaFonnte()" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-tealcorp-soft hover:bg-teal-100 text-tealcorp-dark border border-teal-200 text-xs font-bold transition cursor-pointer">
+                <i class="fa-solid fa-bullhorn"></i>
+                <span>Kirim Semua (4)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col h-full">
+            <div class="bg-[#075e54] text-white px-5 py-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center font-bold text-sm" id="wa-avatar">D</div>
+                <div>
+                  <div class="font-semibold text-sm leading-tight" id="wa-preview-name">SPV Area - Dimas</div>
+                  <div class="text-[11px] text-white/80">Pratinjau pesan otomatis WhatsApp</div>
+                </div>
+              </div>
+              <span class="text-[11px] bg-white/15 px-2.5 py-1 rounded-full">Siap Kirim</span>
+            </div>
+            <div class="bg-[#efeae2] p-4 sm:p-5 flex-1">
+              <div class="bg-white rounded-2xl rounded-tl-sm p-4 shadow-sm max-w-2xl border border-slate-200/60">
+                <pre id="wa-preview-text" class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-slate-800 leading-relaxed"></pre>
+                <div class="text-right text-[10px] text-slate-400 mt-2 flex items-center justify-end gap-1">
+                  <span id="wa-time">14:41</span>
+                  <i class="fa-solid fa-check-double text-sky-500"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-auto py-4 text-center text-xs text-slate-400 border-t border-slate-200/70 bg-white">
+    Dicigo Operasional &copy; 2026 &mdash; Data tersimpan otomatis di browser Anda (localStorage).
+  </footer>
+
+  <!-- MODAL: TAMBAH / EDIT JADWAL -->
+  <div id="modal-schedule" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden fade-in max-h-[92vh] flex flex-col">
+      <div class="bg-tealcorp-dark text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <h3 id="modal-schedule-title" class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-calendar-plus text-goldaccent"></i>
+          <span>Tambah Jadwal Kunjungan</span>
+        </h3>
+        <button onclick="closeScheduleModal()" class="text-white/80 hover:text-white cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form id="form-schedule" onsubmit="saveSchedule(event)" class="p-5 space-y-4 overflow-y-auto custom-scrollbar">
         <input type="hidden" id="sched-id">
         <div id="sched-mode-row" class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -46,23 +612,443 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
             <label class="block text-xs font-bold text-slate-600">Nama Outlet / Lokasi</label>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="fillOfficePreset()" class="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer">
-                Isi HO
-              </button>
-              <button type="button" onclick="fillSchedulePreset('libur')" class="text-[11px] font-semibold text-amber-700 hover:underline cursor-pointer">
-                Isi Libur
-              </button>
-              <button type="button" onclick="fillSchedulePreset('holiday')" class="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer">
-                Isi Tanggal Merah
-              </button>
+              <button type="button" onclick="fillOfficePreset()" class="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer">Isi HO</button>
+              <button type="button" onclick="fillSchedulePreset('libur')" class="text-[11px] font-semibold text-amber-700 hover:underline cursor-pointer">Isi Libur</button>
+              <button type="button" onclick="fillSchedulePreset('holiday')" class="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer">Isi Tanggal Merah</button>
             </div>
           </div>
           <input type="text" id="sched-lokasi" list="outlet-datalist" required placeholder="Pilih atau ketik nama outlet..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
           <datalist id="outlet-datalist"></datalist>
         </div>
-        const isHoliday = item.locationType === 'holiday' || item.koridor.toLowerCase().includes('tanggal merah') || item.lokasi.toLowerCase().includes('tanggal merah');
-        const isLibur = !isHoliday && (item.locationType === 'libur' || /\blibur\b/i.test(`${item.koridor} ${item.lokasi} ${item.agenda}`));
-        const isOffice = !isHoliday && !isLibur && (item.locationType === 'office' || /kantor|ho\b|head office/i.test(item.lokasi || ''));
+        <div id="sched-lokasi-2-wrap" class="hidden">
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Outlet ke-2 (Kunjungan ke-2 di hari yang sama)</label>
+          <input type="text" id="sched-lokasi-2" list="outlet-datalist" placeholder="Pilih atau ketik nama outlet ke-2..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Agenda / Fokus Kunjungan</label>
+          <input type="text" id="sched-agenda" required placeholder="Contoh: Visit dan refreshment web" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">PIC / Mitra Ditemui</label>
+          <input type="text" id="sched-pic" placeholder="Contoh: Leader Outlet/Crew staff" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeScheduleModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 cursor-pointer">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-tealcorp-dark hover:bg-tealcorp-mid text-white text-sm font-semibold shadow-sm cursor-pointer">Simpan Jadwal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH / EDIT ON BOARDING -->
+  <div id="modal-onboarding" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden fade-in">
+      <div class="bg-tealcorp-dark text-white px-5 py-4 flex items-center justify-between">
+        <h3 id="modal-ob-title" class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-store text-goldaccent"></i>
+          <span>Tambah Outlet Grand Opening</span>
+        </h3>
+        <button onclick="closeOnboardingModal()" class="text-white/80 hover:text-white cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form id="form-onboarding" onsubmit="saveOnboarding(event)" class="p-5 space-y-4">
+        <input type="hidden" id="ob-id">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Outlet Baru</label>
+          <input type="text" id="ob-outlet" required placeholder="Contoh: Dicigo Setia Darma" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">SPV Area</label>
+            <select id="ob-spv" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+              <option value="Dimas">Dimas</option>
+              <option value="Candra">Candra</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Grand Opening</label>
+            <input type="date" id="ob-tanggal" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeOnboardingModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 cursor-pointer">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-tealcorp-dark hover:bg-tealcorp-mid text-white text-sm font-semibold shadow-sm cursor-pointer">Simpan Outlet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT INFO HEADER & NOMOR WA -->
+  <div id="modal-settings" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden fade-in max-h-[90vh] flex flex-col">
+      <div class="bg-tealcorp-dark text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-sliders text-goldaccent"></i>
+          <span>Pengaturan Header, Kontak WA &amp; Fonnte API</span>
+        </h3>
+        <button onclick="closeSettingsModal()" class="text-white/80 hover:text-white cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form id="form-settings" onsubmit="saveSettings(event)" class="p-5 space-y-4 overflow-y-auto custom-scrollbar">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Periode Jadwal</label>
+            <input type="text" id="set-periode" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Wilayah Operasional</label>
+            <input type="text" id="set-wilayah" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+          </div>
+        </div>
+        <div class="pt-2 border-t border-slate-100">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Kontak SPV Area</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">No. WA Dimas</label>
+              <input type="text" id="set-wa-dimas" required placeholder="628xxxxxxxxxx" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">No. WA Candra</label>
+              <input type="text" id="set-wa-candra" required placeholder="628xxxxxxxxxx" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            </div>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-slate-100">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Kontak Manajemen (GM &amp; HRD)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Sapaan / Nama GM</label>
+              <input type="text" id="set-nama-gm" placeholder="Bapak/Ibu General Manager" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">No. WA General Manager</label>
+              <input type="text" id="set-wa-gm" placeholder="628xxxxxxxxxx" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Sapaan / Nama HRD</label>
+              <input type="text" id="set-nama-hrd" placeholder="Bapak/Ibu HRD" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">No. WA HRD</label>
+              <input type="text" id="set-wa-hrd" placeholder="628xxxxxxxxxx" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            </div>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-slate-100">
+          <label class="block text-xs font-bold text-slate-600 mb-1">Token Fonnte API</label>
+          <input type="text" id="set-fonnte-token" placeholder="Masukkan token Fonnte" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+        </div>
+        <div class="pt-2 border-t border-slate-100">
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-600 mb-2">
+            <i class="fa-solid fa-cloud"></i> Database Online (Google Sheets)
+          </p>
+          <label class="block text-xs font-bold text-slate-600 mb-1">URL Web App Google Sheets (Apps Script)</label>
+          <input type="url" id="set-sheets-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+        </div>
+        <div class="pt-2 border-t border-slate-100">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Keamanan Akses (Login)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">ID Login</label>
+              <input type="text" id="set-auth-id" required placeholder="admin" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Password Login</label>
+              <input type="text" id="set-auth-pass" required placeholder="dicigo2026" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 cursor-pointer">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-tealcorp-dark hover:bg-tealcorp-mid text-white text-sm font-semibold shadow-sm cursor-pointer">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: KONFIRMASI RESET DATA -->
+  <div id="modal-reset" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden fade-in p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 mx-auto flex items-center justify-center text-xl">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <div>
+        <h3 class="font-bold text-slate-800 text-lg">Reset ke Data Awal?</h3>
+        <p class="text-sm text-slate-500 mt-1">Semua perubahan lokal akan dihapus dan dikembalikan ke jadwal awal (49 outlet).</p>
+      </div>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 cursor-pointer">Batal</button>
+        <button onclick="confirmResetData()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold cursor-pointer">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'dicigo_operasional_spv_v1';
+    const AUTH_SESSION_KEY = 'dicigo_spv_authenticated';
+
+    const DEFAULT_OUTLETS = [
+      { id: 'out1', area: 'Area Bekasi', name: 'Dicigo Galaxy', spv: 'Candra', visitedManual: false },
+      { id: 'out2', area: 'Area Bekasi', name: 'Dicigo Mustika Jaya', spv: 'Candra', visitedManual: false },
+      { id: 'out3', area: 'Area Jakarta', name: 'Dicigo Muncang Koja', spv: 'Dimas', visitedManual: false },
+      { id: 'out4', area: 'Area Jakarta', name: 'Dicigo Kalisari', spv: 'Dimas', visitedManual: false },
+      { id: 'out5', area: 'Area Bekasi', name: 'Dicigo Penggilingan', spv: 'Candra', visitedManual: false },
+      { id: 'out6', area: 'Area Bekasi', name: 'Dicigo Sumur Batu', spv: 'Candra', visitedManual: false },
+      { id: 'out7', area: 'Area Bekasi', name: 'Dicigo Bintara', spv: 'Candra', visitedManual: false },
+      { id: 'out8', area: 'Area Jakarta', name: 'Dicigo Pulogebang', spv: 'Candra', visitedManual: false },
+      { id: 'out9', area: 'Area Bekasi', name: 'Dicigo Duta Harapan', spv: 'Candra', visitedManual: false },
+      { id: 'out10', area: 'Area Bekasi', name: 'Dicigo Agus Salim', spv: 'Candra', visitedManual: false },
+      { id: 'out11', area: 'Area Bekasi', name: 'Dicigo Rawalumbu', spv: 'Candra', visitedManual: false },
+      { id: 'out12', area: 'Area Bekasi', name: 'Dicigo Jatikramat', spv: 'Dimas', visitedManual: false },
+      { id: 'out13', area: 'Area Bekasi', name: 'Dicigo Jatiwaringin', spv: 'Dimas', visitedManual: false },
+      { id: 'out14', area: 'Area Bekasi', name: 'Dicigo Jatimulya', spv: 'Candra', visitedManual: false },
+      { id: 'out15', area: 'Area Jakarta', name: 'Dicigo Cipinang Muara', spv: 'Dimas', visitedManual: false },
+      { id: 'out16', area: 'Area Bekasi', name: 'Dicigo Rawa Bebek', spv: 'Candra', visitedManual: false },
+      { id: 'out17', area: 'Area Bekasi', name: 'Dicigo Taman Kebalen', spv: 'Candra', visitedManual: false },
+      { id: 'out18', area: 'Area Bekasi', name: 'Dicigo Gramapuri', spv: 'Candra', visitedManual: false },
+      { id: 'out19', area: 'Area Jakarta', name: 'Dicigo Gorontalo', spv: 'Dimas', visitedManual: false },
+      { id: 'out20', area: 'Area Bekasi', name: 'Dicigo Cifest', spv: 'Candra', visitedManual: false },
+      { id: 'out21', area: 'Area Bekasi', name: 'Dicigo Graha Prima', spv: 'Candra', visitedManual: false },
+      { id: 'out22', area: 'Area Bekasi', name: 'Dicigo Kukusan', spv: 'Candra', visitedManual: false },
+      { id: 'out23', area: 'Area Bekasi', name: 'Dicigo Perumnas 3', spv: 'Candra', visitedManual: false },
+      { id: 'out24', area: 'Area Bekasi', name: 'Dicigo Harapan Jaya', spv: 'Candra', visitedManual: false },
+      { id: 'out25', area: 'Area Bekasi', name: 'Dicigo Marakas', spv: 'Candra', visitedManual: false },
+      { id: 'out26', area: 'Area Bekasi', name: 'Dicigo Tambun', spv: 'Candra', visitedManual: false },
+      { id: 'out27', area: 'Area Bekasi', name: 'Dicigo Pejuang Jaya', spv: 'Candra', visitedManual: false },
+      { id: 'out28', area: 'Area Bekasi', name: 'Dicigo Uwo', spv: 'Dimas', visitedManual: false },
+      { id: 'out29', area: 'Area Jakarta', name: 'Dicigo Condet', spv: 'Dimas', visitedManual: false },
+      { id: 'out30', area: 'Samarinda', name: 'Dicigo Samarinda', spv: 'Dimas', visitedManual: false },
+      { id: 'out31', area: 'Area Bekasi', name: 'Dicigo Kartini', spv: 'Candra', visitedManual: false },
+      { id: 'out32', area: 'Area Jakarta', name: 'Dicigo Blok M', spv: 'Dimas', visitedManual: false },
+      { id: 'out33', area: 'Tangerang', name: 'Dicigo Puri Beta', spv: 'Dimas', visitedManual: false },
+      { id: 'out34', area: 'Tangerang', name: 'Dicigo Cipondoh', spv: 'Dimas', visitedManual: false },
+      { id: 'out35', area: 'Area Bekasi', name: 'Dicigo Hankam', spv: 'Candra', visitedManual: false },
+      { id: 'out36', area: 'Tangerang', name: 'Dicigo Citra Raya', spv: 'Dimas', visitedManual: false },
+      { id: 'out37', area: 'Tangerang', name: 'Dicigo Pondok Aren', spv: 'Dimas', visitedManual: false },
+      { id: 'out38', area: 'Area Bekasi', name: 'Dicigo Wisma Asri', spv: 'Candra', visitedManual: false },
+      { id: 'out39', area: 'Area Bekasi', name: 'Dicigo Jatibening', spv: 'Dimas', visitedManual: false },
+      { id: 'out40', area: 'Semarang', name: 'Dicigo Sambiroto', spv: 'Dimas', visitedManual: false },
+      { id: 'out41', area: 'Area Jakarta', name: 'Dicigo Raya PKP Cibubur', spv: 'Dimas', visitedManual: false },
+      { id: 'out42', area: 'Tangerang', name: 'Dicigo Pamulang', spv: 'Dimas', visitedManual: false },
+      { id: 'out43', area: 'Sumedang', name: 'Dicigo Mall Jatos', spv: 'Dimas', visitedManual: false },
+      { id: 'out44', area: 'Tangerang', name: 'Dicigo Kebun Nanas', spv: 'Dimas', visitedManual: false },
+      { id: 'out45', area: 'Serang', name: 'Dicigo Cikande', spv: 'Dimas', visitedManual: false },
+      { id: 'out46', area: 'Area Bekasi', name: 'Dicigo Setia Dharma', spv: 'Candra', visitedManual: false },
+      { id: 'out47', area: 'Depok', name: 'Dicigo Grand Depok City', spv: 'Dimas', visitedManual: false },
+      { id: 'out48', area: 'Samarinda', name: 'Dicigo Lambung Mangkurat', spv: 'Dimas', visitedManual: false },
+      { id: 'out49', area: 'Semarang', name: 'Dicigo Semarang 2', spv: 'Dimas', visitedManual: false }
+    ];
+
+    const DEFAULT_STATE = {
+      settings: {
+        periode: '22/12/2026 - 25/12/2026',
+        wilayah: 'Jabodetabek & Sekitarnya',
+        fonnteToken: 'Vp8zmLTAM6Gs8wkS3orH',
+        sheetsUrl: '',
+        auth: { id: 'admin', pass: 'dicigo2026' },
+        nomorSPV: { Dimas: '6289605996718', Candra: '6287856827253', GM: '', HRD: '' },
+        namaPenerima: { GM: 'Bapak/Ibu General Manager', HRD: 'Bapak/Ibu HRD' }
+      },
+      tugasMingguIni: {
+        Dimas: 'Selamat pagi SPV Area! Minggu ini banyak agenda penting yang perlu kita tuntaskan bersama. Mari jalankan tiap jadwal sesuai rencana, pastikan update progres tepat waktu, dan selesaikan prioritas hingga tuntas. Cek selalu Daily Harian kamu ya',
+        Candra: 'Selamat pagi SPV Area! Minggu ini banyak agenda penting yang perlu kita tuntaskan bersama. Mari jalankan tiap jadwal sesuai rencana, pastikan update progres tepat waktu, dan selesaikan prioritas hingga tuntas. Cek selalu Daily Harian kamu ya'
+      },
+      schedules: [
+        { id: 's1', tanggal: '2026-12-22', spv: 'Dimas', koridor: 'Jakarta', lokasi: 'Muncang Koja', locationType: 'outlet', agenda: 'Bantu clean dan perbaikan outlet', pic: 'Leader Outlet/Crew staff', status: 'Selesai' },
+        { id: 's2', tanggal: '2026-12-22', spv: 'Candra', koridor: 'Bekasi', lokasi: 'Ciracas', locationType: 'outlet', agenda: 'Pencarian lokasi untuk kartini', pic: 'Pencarian lokasi', status: 'Selesai' },
+        { id: 's3', tanggal: '2026-12-23', spv: 'Dimas', koridor: 'Jakarta', lokasi: 'Muncang Koja', locationType: 'outlet', agenda: 'Bantu clean dan perbaikan outlet', pic: 'Leader Outlet/Crew staff', status: 'Dijadwalkan' },
+        { id: 's4', tanggal: '2026-12-23', spv: 'Candra', koridor: 'Bekasi', lokasi: 'Marakash', locationType: 'outlet', agenda: 'Visit dan refreshment web', pic: 'Leader Outlet/Crew staff', status: 'Dijadwalkan' },
+        { id: 's5', tanggal: '2026-12-24', spv: 'Dimas', koridor: 'Tangerang', lokasi: 'Pondok aren & Cipondoh', locationType: 'outlet', agenda: 'Visit dan refreshment web', pic: 'Leader Outlet/Crew staff', status: 'Dijadwalkan' },
+        { id: 's6', tanggal: '2026-12-24', spv: 'Candra', koridor: 'Bekasi', lokasi: 'Agus salim', locationType: 'outlet', agenda: 'Visit dan refreshment web', pic: 'Leader Outlet/Crew staff', status: 'Dijadwalkan' },
+        { id: 's7', tanggal: '2026-12-25', spv: 'Dimas', koridor: 'Tanggal Merah', lokasi: 'Tanggal Merah', locationType: 'holiday', agenda: 'Libur Nasional', pic: '-', status: 'Dijadwalkan' },
+        { id: 's8', tanggal: '2026-12-25', spv: 'Candra', koridor: 'Tanggal Merah', lokasi: 'Tanggal Merah', locationType: 'holiday', agenda: 'Libur Nasional', pic: '-', status: 'Dijadwalkan' }
+      ],
+      onboarding: [
+        { id: 'o1', outlet: 'Dicigo Setia Darma', spv: 'Candra', tanggal: '2026-12-29' }
+      ],
+      outlets: DEFAULT_OUTLETS
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        const merged = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed || {});
+        merged.settings = Object.assign({}, DEFAULT_STATE.settings, (parsed && parsed.settings) || {});
+        merged.settings.auth = Object.assign({}, DEFAULT_STATE.settings.auth, (parsed && parsed.settings && parsed.settings.auth) || {});
+        merged.settings.nomorSPV = Object.assign({}, DEFAULT_STATE.settings.nomorSPV, (parsed && parsed.settings && parsed.settings.nomorSPV) || {});
+        merged.settings.namaPenerima = Object.assign({}, DEFAULT_STATE.settings.namaPenerima, (parsed && parsed.settings && parsed.settings.namaPenerima) || {});
+        if (!Array.isArray(merged.schedules)) merged.schedules = JSON.parse(JSON.stringify(DEFAULT_STATE.schedules));
+        if (!Array.isArray(merged.onboarding)) merged.onboarding = JSON.parse(JSON.stringify(DEFAULT_STATE.onboarding));
+        if (!Array.isArray(merged.outlets) || merged.outlets.length < DEFAULT_OUTLETS.length) {
+          merged.outlets = JSON.parse(JSON.stringify(DEFAULT_OUTLETS));
+        }
+        return merged;
+      } catch (e) {
+        console.error('Gagal memuat localStorage:', e);
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    let state = loadState();
+    let activeWaSPV = 'Dimas';
+    let _schedLocationType = 'outlet';
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Gagal menyimpan localStorage:', e);
+      }
+      scheduleCloudPush();
+    }
+
+    function setCloudStatus(mode, text) {
+      const icon = document.getElementById('cloud-sync-icon');
+      const label = document.getElementById('cloud-sync-text');
+      if (!icon || !label) return;
+      label.textContent = text;
+      if (mode === 'syncing') icon.className = 'fa-solid fa-arrows-rotate fa-spin text-goldaccent';
+      else if (mode === 'ok') icon.className = 'fa-solid fa-cloud-arrow-up text-emerald-300';
+      else if (mode === 'error') icon.className = 'fa-solid fa-cloud-slash text-rose-300';
+      else icon.className = 'fa-solid fa-hard-drive text-white/70';
+    }
+
+    let _cloudPushTimer = null;
+    function scheduleCloudPush() {
+      const url = (state.settings && state.settings.sheetsUrl || '').trim();
+      if (!url) { setCloudStatus('local', 'Lokal'); return; }
+      clearTimeout(_cloudPushTimer);
+      setCloudStatus('syncing', 'Menyimpan...');
+      _cloudPushTimer = setTimeout(() => pushToCloud(url), 400);
+    }
+
+    async function pushToCloud(url) {
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(state)
+        });
+        setCloudStatus('ok', 'Tersimpan');
+      } catch (err) {
+        console.error('Gagal kirim ke Google Sheets:', err);
+        setCloudStatus('error', 'Gagal');
+      }
+    }
+
+    async function syncFromCloud(showNotif = false) {
+      const url = (state.settings && state.settings.sheetsUrl || '').trim();
+      if (!url) {
+        setCloudStatus('local', 'Lokal');
+        if (showNotif) showToast('Isi URL Web App Google Sheets di Edit Info Header', 'fa-circle-info');
+        return;
+      }
+      await pushToCloud(url);
+      if (showNotif) showToast('Data dikirim langsung ke Google Sheets.');
+    }
+
+    function formatTanggalIndo(isoDate) {
+      if (!isoDate) return { hari: '-', tanggal: '-' };
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return { hari: '-', tanggal: isoDate };
+      const dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+      const namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      return {
+        hari: namaHari[dt.getDay()],
+        tanggal: `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`
+      };
+    }
+
+    function getCountdownInfo(isoDate) {
+      if (!isoDate) return { label: '-', cls: 'bg-slate-100 text-slate-600' };
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const parts = isoDate.split('-');
+      const target = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+      const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+      if (diffDays > 0) return { label: `H-${diffDays} hari lagi`, cls: 'bg-tealcorp-soft text-tealcorp-dark' };
+      if (diffDays === 0) return { label: 'Hari Ini!', cls: 'bg-amber-100 text-amber-800' };
+      return { label: `Terlewat ${Math.abs(diffDays)} hari`, cls: 'bg-slate-100 text-slate-500' };
+    }
+
+    function showToast(msg, icon = 'fa-circle-check') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').className = `fa-solid ${icon} text-goldaccent`;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderKPI();
+      renderSchedules();
+      renderOutlets();
+      renderOnboarding();
+      renderWaPreview();
+    }
+
+    function renderKPI() {
+      const total = state.schedules.length;
+      const selesai = state.schedules.filter(s => s.status === 'Selesai').length;
+      const persen = total > 0 ? Math.round((selesai / total) * 100) : 0;
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-selesai').textContent = selesai;
+      document.getElementById('kpi-persen').textContent = `${persen}%`;
+      document.getElementById('kpi-ratio').textContent = `(${selesai}/${total})`;
+      document.getElementById('kpi-progress-bar').style.width = `${persen}%`;
+      document.getElementById('kpi-onboarding').textContent = state.onboarding.length;
+    }
+
+    function classifySchedule(item) {
+      const combined = `${item.koridor || ''} ${item.lokasi || ''} ${item.agenda || ''}`.toLowerCase();
+      const isHoliday = item.locationType === 'holiday' || combined.includes('tanggal merah');
+      const isLibur = !isHoliday && (item.locationType === 'libur' || /\blibur\b/.test(combined));
+      const isOffice = !isHoliday && !isLibur && (item.locationType === 'office' || /kantor|ho\b|head office/.test(combined));
+      return { isHoliday, isLibur, isOffice };
+    }
+
+    function renderSchedules() {
+      const tbody = document.getElementById('schedule-tbody');
+      const emptyEl = document.getElementById('schedule-empty');
+      const spvFilter = document.getElementById('filter-spv').value;
+      const statusFilter = document.getElementById('filter-status').value;
+      const query = (document.getElementById('search-jadwal').value || '').trim().toLowerCase();
+
+      const filtered = state.schedules
+        .filter(s => {
+          if (spvFilter !== 'Semua' && s.spv !== spvFilter) return false;
+          if (statusFilter !== 'Semua' && s.status !== statusFilter) return false;
+          if (query) {
+            const hay = `${s.lokasi} ${s.koridor} ${s.agenda} ${s.pic} ${s.spv}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => a.tanggal.localeCompare(b.tanggal) || a.spv.localeCompare(b.spv));
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map(item => {
+        const info = formatTanggalIndo(item.tanggal);
+        const { isHoliday, isLibur, isOffice } = classifySchedule(item);
         const rowCls = isHoliday
           ? 'bg-rose-50/70 text-rose-700'
           : isLibur
@@ -94,20 +1080,356 @@
             <td class="py-3 px-4 whitespace-nowrap font-medium">${item.koridor}</td>
             <td class="py-3 px-4 font-bold text-tealcorp-dark">${item.lokasi}${typeBadge}</td>
             <td class="py-3 px-4">${item.agenda}</td>
-<!-- ... existing code ... -->
-        } else {
-          items.forEach((item, index) => {
-            const infoTgl = formatTanggalIndo(item.tanggal);
-            const isHoliday = item.locationType === 'holiday' || /tanggal merah/i.test(`${item.koridor} ${item.lokasi}`);
-            const isLibur = !isHoliday && (item.locationType === 'libur' || /\blibur\b/i.test(`${item.koridor} ${item.lokasi} ${item.agenda}`));
-            const isOffice = !isHoliday && !isLibur && (item.locationType === 'office' || /kantor|ho\b|head office/i.test(item.lokasi || ''));
-            const tagLoc = isHoliday ? ' [Tanggal Merah]' : isLibur ? ' [Libur]' : isOffice ? ' [Kantor/HO]' : '';
-            teks += `*${index + 1}. ${item.lokasi}${tagLoc}*\n`;
-            teks += `📅 Hari/Tanggal: ${infoTgl.hari}, ${infoTgl.tanggal}\n`;
-<!-- ... existing code ... -->
-    // Modal Jadwal
-    let _schedLocationType = 'outlet';
+            <td class="py-3 px-4 text-slate-600">${item.pic || '-'}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <button onclick="toggleStatus('${item.id}')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${statusCls}">
+                <i class="fa-solid ${item.status === 'Selesai' ? 'fa-circle-check' : 'fa-clock'}"></i>
+                <span>${item.status}</span>
+              </button>
+            </td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <button onclick="openScheduleModal('${item.id}')" class="p-1.5 text-slate-500 hover:text-tealcorp-dark cursor-pointer" title="Edit">
+                <i class="fa-regular fa-pen-to-square"></i>
+              </button>
+              <button onclick="deleteSchedule('${item.id}')" class="p-1.5 text-slate-500 hover:text-rose-600 cursor-pointer" title="Hapus">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
 
+    function toggleStatus(id) {
+      const item = state.schedules.find(s => s.id === id);
+      if (!item) return;
+      item.status = item.status === 'Selesai' ? 'Dijadwalkan' : 'Selesai';
+      saveState();
+      renderAll();
+      showToast(`Status ${item.lokasi} diubah ke ${item.status}`);
+    }
+
+    function deleteSchedule(id) {
+      state.schedules = state.schedules.filter(s => s.id !== id);
+      saveState();
+      renderAll();
+      showToast('Jadwal dihapus', 'fa-trash-can');
+    }
+
+    function isOutletVisited(outlet) {
+      if (outlet.visitedManual) return true;
+      const target = (outlet.name || '').trim().toLowerCase();
+      return state.schedules.some(s => s.status === 'Selesai' && (s.lokasi || '').trim().toLowerCase() === target);
+    }
+
+    function renderOutlets() {
+      const tbody = document.getElementById('outlet-tbody');
+      const emptyEl = document.getElementById('outlet-empty');
+      const datalist = document.getElementById('outlet-datalist');
+      const outlets = Array.isArray(state.outlets) ? state.outlets : [];
+
+      if (datalist) {
+        datalist.innerHTML = outlets.map(o => `<option value="${o.name}"></option>`).join('');
+      }
+
+      const visitedCount = outlets.filter(isOutletVisited).length;
+      document.getElementById('outlet-stat-total').textContent = outlets.length;
+      document.getElementById('outlet-stat-visited').textContent = visitedCount;
+      document.getElementById('outlet-stat-unvisited').textContent = Math.max(0, outlets.length - visitedCount);
+
+      const areaFilter = document.getElementById('filter-outlet-area').value;
+      const spvFilter = document.getElementById('filter-outlet-spv').value;
+      const statusFilter = document.getElementById('filter-outlet-status').value;
+      const query = (document.getElementById('search-outlet').value || '').trim().toLowerCase();
+
+      const filtered = outlets.filter(o => {
+        if (areaFilter !== 'Semua' && o.area !== areaFilter) return false;
+        if (spvFilter !== 'Semua' && o.spv !== spvFilter) return false;
+        const visited = isOutletVisited(o);
+        if (statusFilter === 'Sudah' && !visited) return false;
+        if (statusFilter === 'Belum' && visited) return false;
+        if (query && !`${o.name} ${o.area} ${o.spv}`.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map((o, idx) => {
+        const visited = isOutletVisited(o);
+        const badgeCls = visited ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800';
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-3 px-4 text-center text-slate-400 font-semibold">${idx + 1}</td>
+            <td class="py-3 px-4 whitespace-nowrap text-slate-600">${o.area}</td>
+            <td class="py-3 px-4 font-bold text-tealcorp-dark">${o.name}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${o.spv}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${badgeCls}">
+                <i class="fa-solid ${visited ? 'fa-circle-check' : 'fa-clock'}"></i>
+                ${visited ? 'Sudah Dikunjungi' : 'Belum Dikunjungi'}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <button onclick="toggleOutletVisited('${o.id}')" class="px-3 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">
+                ${visited ? 'Tandai Belum' : 'Tandai Selesai'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleOutletVisited(id) {
+      const outlet = state.outlets.find(o => o.id === id);
+      if (!outlet) return;
+      outlet.visitedManual = !outlet.visitedManual;
+      saveState();
+      renderOutlets();
+      showToast(`Status ${outlet.name} diperbarui`);
+    }
+
+    function renderOnboarding() {
+      const grid = document.getElementById('onboarding-grid');
+      const emptyEl = document.getElementById('onboarding-empty');
+      if (!state.onboarding || state.onboarding.length === 0) {
+        grid.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      grid.innerHTML = state.onboarding
+        .slice()
+        .sort((a, b) => a.tanggal.localeCompare(b.tanggal))
+        .map(ob => {
+          const info = formatTanggalIndo(ob.tanggal);
+          const cd = getCountdownInfo(ob.tanggal);
+          return `
+            <div class="rounded-2xl border border-slate-200/80 p-4 bg-slate-50/50 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${cd.cls}">${cd.label}</span>
+                  <span class="text-xs font-bold text-tealcorp-mid">PIC: ${ob.spv}</span>
+                </div>
+                <h3 class="text-base font-extrabold text-tealcorp-dark mt-2.5">${ob.outlet}</h3>
+                <p class="text-xs text-slate-500 mt-1"><i class="fa-regular fa-calendar mr-1"></i>${info.hari}, ${info.tanggal}</p>
+              </div>
+              <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/70">
+                <button onclick="openOnboardingModal('${ob.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 cursor-pointer">Edit</button>
+                <button onclick="deleteOnboarding('${ob.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer">Hapus</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+    }
+
+    function deleteOnboarding(id) {
+      state.onboarding = state.onboarding.filter(o => o.id !== id);
+      saveState();
+      renderAll();
+      showToast('Outlet On Boarding dihapus', 'fa-trash-can');
+    }
+
+    function switchTab(tabName) {
+      ['jadwal', 'outlets', 'onboarding', 'wa'].forEach(name => {
+        const sec = document.getElementById(`tab-${name}`);
+        const btn = document.getElementById(`tab-btn-${name}`);
+        if (sec) sec.classList.toggle('hidden', name !== tabName);
+        if (btn) btn.classList.toggle('active', name === tabName);
+      });
+    }
+
+    function selectWaTarget(target) {
+      activeWaSPV = target;
+      document.querySelectorAll('.wa-spv-btn').forEach(btn => {
+        const isActive = btn.id === `wa-spv-${target}`;
+        btn.classList.toggle('active', isActive);
+        btn.classList.toggle('border-tealcorp-dark', isActive);
+        btn.classList.toggle('bg-tealcorp-dark', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('border-slate-200', !isActive);
+        btn.classList.toggle('bg-white', !isActive);
+        btn.classList.toggle('text-slate-600', !isActive);
+      });
+      renderWaPreview();
+    }
+
+    function updateWaTugas(value) {
+      if (activeWaSPV === 'Dimas' || activeWaSPV === 'Candra') {
+        state.tugasMingguIni[activeWaSPV] = value;
+        saveState();
+        renderWaPreview(true);
+      }
+    }
+
+    function getSalamWaktu() {
+      const hour = new Date().getHours();
+      if (hour < 11) return 'Selamat pagi';
+      if (hour < 15) return 'Selamat siang';
+      if (hour < 18) return 'Selamat sore';
+      return 'Selamat malam';
+    }
+
+    function renderHeader() {
+      document.getElementById('header-periode').textContent = state.settings.periode;
+      document.getElementById('header-wilayah').textContent = state.settings.wilayah;
+      const tabCountEl = document.getElementById('tab-outlet-count');
+      if (tabCountEl && Array.isArray(state.outlets)) {
+        tabCountEl.textContent = state.outlets.length;
+      }
+    }
+
+    function buildWaMessageGM() {
+      const salam = getSalamWaktu();
+      const namaGM = (state.settings.namaPenerima && state.settings.namaPenerima.GM) || 'Bapak/Ibu General Manager';
+      const total = state.schedules.length;
+      const selesai = state.schedules.filter(s => s.status === 'Selesai').length;
+      const persen = total > 0 ? Math.round((selesai / total) * 1000) / 10 : 0;
+
+      let teks = `${salam}, ${namaGM} 🙏\n\n`;
+      teks += `📊 *LAPORAN EKSEKUTIF KUNJUNGAN SPV AREA*\nPeriode: ${state.settings.periode}\nWilayah: ${state.settings.wilayah}\n\n`;
+      teks += `📈 *Ringkasan Realisasi:*\n• Total Rencana Kunjungan: ${total} agenda\n• Realisasi Selesai: ${selesai} agenda (${persen}%)\n\n`;
+      ['Dimas', 'Candra'].forEach((spv) => {
+        const items = state.schedules.filter(s => s.spv === spv).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+        const spvSelesai = items.filter(s => s.status === 'Selesai').length;
+        teks += `*${spv}* (${spvSelesai}/${items.length} selesai)\n`;
+        items.forEach((item) => {
+          const infoTgl = formatTanggalIndo(item.tanggal);
+          teks += `- ${infoTgl.tanggal} | ${item.lokasi} (${item.koridor}) — ${item.agenda} [${item.status}]\n`;
+        });
+        teks += `\n`;
+      });
+      return teks.trim();
+    }
+
+    function buildWaMessageHRD() {
+      const salam = getSalamWaktu();
+      const namaHRD = (state.settings.namaPenerima && state.settings.namaPenerima.HRD) || 'Bapak/Ibu HRD';
+      const total = state.schedules.length;
+      const selesai = state.schedules.filter(s => s.status === 'Selesai').length;
+      let teks = `${salam}, ${namaHRD}.\nRekap Jadwal Tugas Lapangan SPV Area Dicigo\nPeriode: ${state.settings.periode}\nTotal: ${total} | Selesai: ${selesai}\n\n`;
+      state.schedules.slice().sort((a, b) => a.tanggal.localeCompare(b.tanggal)).forEach((item) => {
+        const infoTgl = formatTanggalIndo(item.tanggal);
+        teks += `- ${infoTgl.tanggal} | ${item.spv} | ${item.koridor} | ${item.lokasi} | ${item.status}\n`;
+      });
+      return teks.trim();
+    }
+
+    function buildWaMessage(target) {
+      if (target === 'GM') return buildWaMessageGM();
+      if (target === 'HRD') return buildWaMessageHRD();
+
+      const items = state.schedules.filter(s => s.spv === target).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+      const obItems = state.onboarding.filter(o => o.spv === target).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+      const tugas = (state.tugasMingguIni[target] || '').trim();
+
+      let teks = `📋 *JADWAL KUNJUNGAN SPV AREA*\n👤 SPV Area: ${target}\n🗓️ Periode: ${state.settings.periode}\n🗺️ Wilayah: ${state.settings.wilayah}\n📊 Total Jadwal: ${items.length} agenda\n------------------------\n\n`;
+      items.forEach((item, index) => {
+        const infoTgl = formatTanggalIndo(item.tanggal);
+        const { isHoliday, isLibur, isOffice } = classifySchedule(item);
+        const tagLoc = isHoliday ? ' [Tanggal Merah]' : isLibur ? ' [Libur]' : isOffice ? ' [Kantor/HO]' : '';
+        teks += `*${index + 1}. ${item.lokasi}${tagLoc}*\n📅 ${infoTgl.hari}, ${infoTgl.tanggal}\n📍 Koridor: ${item.koridor}\n🎯 Agenda: ${item.agenda}\n📌 Status: ${item.status}\n\n`;
+      });
+      if (obItems.length > 0) {
+        teks += `🚀 *ON BOARDING GRAND OPENING*\n`;
+        obItems.forEach((ob, i) => {
+          const infoTglOB = formatTanggalIndo(ob.tanggal);
+          teks += `${i + 1}. ${ob.outlet} (${infoTglOB.hari}, ${infoTglOB.tanggal})\n`;
+        });
+        teks += `\n`;
+      }
+      if (tugas) teks += `🚨 *TUGAS BARU MINGGU INI*\n⚡ ${tugas}\n`;
+      return teks.trim();
+    }
+
+    function renderWaPreview(skipTextarea = false) {
+      const phone = (state.settings.nomorSPV && state.settings.nomorSPV[activeWaSPV]) || '';
+      document.getElementById('wa-target-phone').textContent = phone || 'Belum diatur (klik Atur Kontak)';
+      const tugasContainer = document.getElementById('wa-tugas-container');
+      const isSPV = activeWaSPV === 'Dimas' || activeWaSPV === 'Candra';
+      tugasContainer.classList.toggle('hidden', !isSPV);
+
+      if (activeWaSPV === 'GM') {
+        document.getElementById('wa-preview-name').textContent = state.settings.namaPenerima.GM || 'General Manager';
+        document.getElementById('wa-avatar').textContent = 'GM';
+      } else if (activeWaSPV === 'HRD') {
+        document.getElementById('wa-preview-name').textContent = state.settings.namaPenerima.HRD || 'HRD';
+        document.getElementById('wa-avatar').textContent = 'HR';
+      } else {
+        document.getElementById('wa-preview-name').textContent = `SPV Area - ${activeWaSPV}`;
+        document.getElementById('wa-avatar').textContent = activeWaSPV.charAt(0).toUpperCase();
+        if (!skipTextarea) document.getElementById('wa-tugas-input').value = state.tugasMingguIni[activeWaSPV] || '';
+      }
+      document.getElementById('wa-preview-text').textContent = buildWaMessage(activeWaSPV);
+      const now = new Date();
+      document.getElementById('wa-time').textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function openWhatsApp() {
+      const phone = ((state.settings.nomorSPV && state.settings.nomorSPV[activeWaSPV]) || '').replace(/\D/g, '');
+      if (!phone) {
+        showToast(`Nomor WA ${activeWaSPV} belum diatur.`, 'fa-circle-exclamation');
+        openSettingsModal();
+        return;
+      }
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(buildWaMessage(activeWaSPV))}`, '_blank');
+    }
+
+    async function sendFonnteMessage(targetPhone, message) {
+      const token = (state.settings.fonnteToken || '').trim();
+      if (!token) throw new Error('Token Fonnte API belum diisi di Pengaturan.');
+      const res = await fetch('https://api.fonnte.com/send', {
+        method: 'POST',
+        headers: { Authorization: token },
+        body: new URLSearchParams({ target: targetPhone, message, countryCode: '62' })
+      });
+      const data = await res.json().catch(() => ({}));
+      return res.ok && (data.status === true || data.detail !== undefined);
+    }
+
+    async function sendSingleViaFonnte() {
+      const phone = ((state.settings.nomorSPV && state.settings.nomorSPV[activeWaSPV]) || '').replace(/\D/g, '');
+      if (!phone) { showToast(`Nomor WA ${activeWaSPV} belum diatur!`, 'fa-circle-exclamation'); openSettingsModal(); return; }
+      try {
+        showToast(`Mengirim laporan ke ${activeWaSPV}...`, 'fa-spinner fa-spin');
+        const ok = await sendFonnteMessage(phone, buildWaMessage(activeWaSPV));
+        showToast(ok ? `Berhasil terkirim ke ${activeWaSPV}!` : `Gagal mengirim ke ${activeWaSPV}.`, ok ? 'fa-circle-check' : 'fa-circle-xmark');
+      } catch (err) {
+        showToast(err.message || 'Gagal menghubungi Fonnte API', 'fa-circle-xmark');
+      }
+    }
+
+    async function sendBatchViaFonnte(targets) {
+      let sukses = 0, dilewati = 0, gagal = 0;
+      showToast('Mengirim laporan massal via Fonnte...', 'fa-spinner fa-spin');
+      for (const t of targets) {
+        const phone = ((state.settings.nomorSPV && state.settings.nomorSPV[t]) || '').replace(/\D/g, '');
+        if (!phone) { dilewati++; continue; }
+        try { const ok = await sendFonnteMessage(phone, buildWaMessage(t)); if (ok) sukses++; else gagal++; } catch (e) { gagal++; }
+      }
+      showToast(`Selesai: ${sukses} terkirim, ${gagal} gagal, ${dilewati} kosong.`);
+    }
+
+    function sendToGMAndHRD() { sendBatchViaFonnte(['GM', 'HRD']); }
+    function sendToAllViaFonnte() { sendBatchViaFonnte(['Dimas', 'Candra', 'GM', 'HRD']); }
+
+    function copyWaMessage() {
+      const ta = document.createElement('textarea');
+      ta.value = buildWaMessage(activeWaSPV);
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(`Pesan WA untuk ${activeWaSPV} berhasil disalin!`); } catch (err) { showToast('Gagal menyalin pesan', 'fa-circle-xmark'); }
+      document.body.removeChild(ta);
+    }
+
+    // Modal Jadwal + 2 outlet/hari + Kantor/HO + Libur + Tanggal Merah
     function detectScheduleType(koridor, lokasi, agenda = '') {
       const combined = `${koridor || ''} ${lokasi || ''} ${agenda || ''}`.toLowerCase();
       if (combined.includes('tanggal merah')) return 'holiday';
@@ -116,9 +1438,7 @@
       return 'outlet';
     }
 
-    function fillOfficePreset() {
-      fillSchedulePreset('office');
-    }
+    function fillOfficePreset() { fillSchedulePreset('office'); }
 
     function fillSchedulePreset(type) {
       setScheduleLocationType(type);
@@ -126,7 +1446,6 @@
       const koridorEl = document.getElementById('sched-koridor');
       const agendaEl = document.getElementById('sched-agenda');
       const picEl = document.getElementById('sched-pic');
-
       if (type === 'office') {
         if (lokasiEl) lokasiEl.value = 'Kantor / HO Dicigo';
         if (koridorEl) koridorEl.value = 'Kantor / HO';
@@ -147,39 +1466,29 @@
     function setScheduleLocationType(type) {
       const allowed = ['outlet', 'office', 'libur', 'holiday'];
       _schedLocationType = allowed.includes(type) ? type : 'outlet';
-
       const btnMap = {
         outlet: { el: document.getElementById('btn-loc-outlet'), cls: 'px-2.5 py-1 rounded-md bg-tealcorp-dark text-white cursor-pointer' },
         office: { el: document.getElementById('btn-loc-office'), cls: 'px-2.5 py-1 rounded-md bg-indigo-600 text-white cursor-pointer' },
         libur: { el: document.getElementById('btn-loc-libur'), cls: 'px-2.5 py-1 rounded-md bg-amber-600 text-white cursor-pointer' },
         holiday: { el: document.getElementById('btn-loc-holiday'), cls: 'px-2.5 py-1 rounded-md bg-rose-600 text-white cursor-pointer' }
       };
-
       Object.keys(btnMap).forEach((key) => {
         const cfg = btnMap[key];
         if (!cfg.el) return;
-        cfg.el.className = key === _schedLocationType
-          ? cfg.cls
-          : 'px-2.5 py-1 rounded-md text-slate-600 hover:bg-slate-50 cursor-pointer';
+        cfg.el.className = key === _schedLocationType ? cfg.cls : 'px-2.5 py-1 rounded-md text-slate-600 hover:bg-slate-50 cursor-pointer';
       });
-
       const multiWrap = document.getElementById('sched-multi-wrap');
       const lokasiInput = document.getElementById('sched-lokasi');
       const koridorInput = document.getElementById('sched-koridor');
       const twoCheckbox = document.getElementById('sched-two-per-day');
       const presets = ['Kantor / HO Dicigo', 'Libur', 'Tanggal Merah'];
       const koridorPresets = ['Kantor / HO', 'Libur', 'Tanggal Merah'];
-
       if (_schedLocationType !== 'outlet') {
         if (multiWrap) multiWrap.classList.add('hidden');
         if (twoCheckbox) twoCheckbox.checked = false;
         toggleTwoPerDayInput();
-        if (lokasiInput && !lokasiInput.value.trim()) {
-          lokasiInput.value = _schedLocationType === 'office' ? 'Kantor / HO Dicigo' : _schedLocationType === 'libur' ? 'Libur' : 'Tanggal Merah';
-        }
-        if (koridorInput && !koridorInput.value.trim()) {
-          koridorInput.value = _schedLocationType === 'office' ? 'Kantor / HO' : _schedLocationType === 'libur' ? 'Libur' : 'Tanggal Merah';
-        }
+        if (lokasiInput && !lokasiInput.value.trim()) lokasiInput.value = _schedLocationType === 'office' ? 'Kantor / HO Dicigo' : _schedLocationType === 'libur' ? 'Libur' : 'Tanggal Merah';
+        if (koridorInput && !koridorInput.value.trim()) koridorInput.value = _schedLocationType === 'office' ? 'Kantor / HO' : _schedLocationType === 'libur' ? 'Libur' : 'Tanggal Merah';
       } else {
         if (multiWrap) multiWrap.classList.remove('hidden');
         if (lokasiInput && presets.includes(lokasiInput.value.trim())) lokasiInput.value = '';
@@ -198,13 +1507,11 @@
     function openScheduleModal(id = null) {
       const modal = document.getElementById('modal-schedule');
       const title = document.getElementById('modal-schedule-title');
-      const modeRow = document.getElementById('sched-mode-row');
       const twoCheckbox = document.getElementById('sched-two-per-day');
       if (id) {
         const item = state.schedules.find(s => s.id === id);
         if (!item) return;
         title.innerHTML = `<i class="fa-solid fa-pen-to-square text-goldaccent"></i><span>Edit Jadwal Kunjungan</span>`;
-        if (modeRow) modeRow.classList.remove('hidden');
         if (twoCheckbox) twoCheckbox.checked = false;
         toggleTwoPerDayInput();
         document.getElementById('sched-id').value = item.id;
@@ -218,7 +1525,6 @@
         setScheduleLocationType(item.locationType || detectScheduleType(item.koridor, item.lokasi, item.agenda));
       } else {
         title.innerHTML = `<i class="fa-solid fa-calendar-plus text-goldaccent"></i><span>Tambah Jadwal Kunjungan</span>`;
-        if (modeRow) modeRow.classList.remove('hidden');
         document.getElementById('form-schedule').reset();
         document.getElementById('sched-id').value = '';
         document.getElementById('sched-tanggal').value = '2026-12-29';
@@ -248,21 +1554,9 @@
       const status = document.getElementById('sched-status').value;
       const twoPerDay = !id && _schedLocationType === 'outlet' && !!(document.getElementById('sched-two-per-day') && document.getElementById('sched-two-per-day').checked);
       const lokasi2 = (document.getElementById('sched-lokasi-2') && document.getElementById('sched-lokasi-2').value || '').trim();
+      const resolvedLocationType = _schedLocationType !== 'outlet' ? _schedLocationType : detectScheduleType(koridor, lokasi, agenda);
 
-      const detected = detectScheduleType(koridor, lokasi, agenda);
-      const resolvedLocationType = _schedLocationType !== 'outlet' ? _schedLocationType : detected;
-
-      const payload = {
-        id: id || 's' + Date.now(),
-        tanggal,
-        spv,
-        koridor,
-        lokasi,
-        locationType: resolvedLocationType,
-        agenda,
-        pic,
-        status
-      };
+      const payload = { id: id || 's' + Date.now(), tanggal, spv, koridor, lokasi, locationType: resolvedLocationType, agenda, pic, status };
 
       if (id) {
         const idx = state.schedules.findIndex(s => s.id === id);
@@ -271,26 +1565,8 @@
       } else {
         state.schedules.push(payload);
         if (twoPerDay && lokasi2) {
-          state.schedules.push({
-            id: 's' + (Date.now() + 1),
-            tanggal,
-            spv,
-            koridor,
-            lokasi: lokasi2,
-            locationType: 'outlet',
-            agenda,
-            pic,
-            status
-          });
+          state.schedules.push({ id: 's' + (Date.now() + 1), tanggal, spv, koridor, lokasi: lokasi2, locationType: 'outlet', agenda, pic, status });
           showToast('2 jadwal outlet dalam sehari berhasil ditambahkan');
-        } else if (twoPerDay && !lokasi2) {
-          showToast('Jadwal ke-1 tersimpan (isi outlet ke-2 untuk menambah 2 sekaligus)', 'fa-circle-info');
-        } else if (resolvedLocationType === 'holiday') {
-          showToast('Jadwal Tanggal Merah berhasil ditambahkan');
-        } else if (resolvedLocationType === 'libur') {
-          showToast('Jadwal Libur berhasil ditambahkan');
-        } else if (resolvedLocationType === 'office') {
-          showToast('Jadwal Kantor / HO berhasil ditambahkan');
         } else {
           showToast('Jadwal baru berhasil ditambahkan');
         }
@@ -299,4 +1575,172 @@
       closeScheduleModal();
       renderAll();
     }
-<!-- ... existing code ... -->
+
+    function openOnboardingModal(id = null) {
+      const modal = document.getElementById('modal-onboarding');
+      const title = document.getElementById('modal-ob-title');
+      if (id) {
+        const ob = state.onboarding.find(o => o.id === id);
+        if (!ob) return;
+        title.innerHTML = `<i class="fa-solid fa-pen-to-square text-goldaccent"></i><span>Edit Outlet Grand Opening</span>`;
+        document.getElementById('ob-id').value = ob.id;
+        document.getElementById('ob-outlet').value = ob.outlet;
+        document.getElementById('ob-spv').value = ob.spv;
+        document.getElementById('ob-tanggal').value = ob.tanggal;
+      } else {
+        title.innerHTML = `<i class="fa-solid fa-store text-goldaccent"></i><span>Tambah Outlet Grand Opening</span>`;
+        document.getElementById('form-onboarding').reset();
+        document.getElementById('ob-id').value = '';
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeOnboardingModal() {
+      const modal = document.getElementById('modal-onboarding');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveOnboarding(e) {
+      e.preventDefault();
+      const id = document.getElementById('ob-id').value;
+      const payload = {
+        id: id || 'o' + Date.now(),
+        outlet: document.getElementById('ob-outlet').value.trim(),
+        spv: document.getElementById('ob-spv').value,
+        tanggal: document.getElementById('ob-tanggal').value
+      };
+      if (id) {
+        const idx = state.onboarding.findIndex(o => o.id === id);
+        if (idx !== -1) state.onboarding[idx] = payload;
+        showToast('Data On Boarding diperbarui');
+      } else {
+        state.onboarding.push(payload);
+        showToast('Outlet baru berhasil ditambahkan');
+      }
+      saveState();
+      closeOnboardingModal();
+      renderAll();
+    }
+
+    function openSettingsModal() {
+      document.getElementById('set-periode').value = state.settings.periode;
+      document.getElementById('set-wilayah').value = state.settings.wilayah;
+      document.getElementById('set-wa-dimas').value = state.settings.nomorSPV.Dimas || '';
+      document.getElementById('set-wa-candra').value = state.settings.nomorSPV.Candra || '';
+      document.getElementById('set-nama-gm').value = (state.settings.namaPenerima && state.settings.namaPenerima.GM) || 'Bapak/Ibu General Manager';
+      document.getElementById('set-wa-gm').value = state.settings.nomorSPV.GM || '';
+      document.getElementById('set-nama-hrd').value = (state.settings.namaPenerima && state.settings.namaPenerima.HRD) || 'Bapak/Ibu HRD';
+      document.getElementById('set-wa-hrd').value = state.settings.nomorSPV.HRD || '';
+      document.getElementById('set-fonnte-token').value = state.settings.fonnteToken || '';
+      document.getElementById('set-sheets-url').value = state.settings.sheetsUrl || '';
+      document.getElementById('set-auth-id').value = (state.settings.auth && state.settings.auth.id) || 'admin';
+      document.getElementById('set-auth-pass').value = (state.settings.auth && state.settings.auth.pass) || 'dicigo2026';
+      const modal = document.getElementById('modal-settings');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('modal-settings');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveSettings(e) {
+      e.preventDefault();
+      state.settings.periode = document.getElementById('set-periode').value.trim();
+      state.settings.wilayah = document.getElementById('set-wilayah').value.trim();
+      state.settings.nomorSPV.Dimas = document.getElementById('set-wa-dimas').value.trim();
+      state.settings.nomorSPV.Candra = document.getElementById('set-wa-candra').value.trim();
+      state.settings.nomorSPV.GM = document.getElementById('set-wa-gm').value.trim();
+      state.settings.nomorSPV.HRD = document.getElementById('set-wa-hrd').value.trim();
+      state.settings.namaPenerima = state.settings.namaPenerima || {};
+      state.settings.namaPenerima.GM = document.getElementById('set-nama-gm').value.trim() || 'Bapak/Ibu General Manager';
+      state.settings.namaPenerima.HRD = document.getElementById('set-nama-hrd').value.trim() || 'Bapak/Ibu HRD';
+      state.settings.fonnteToken = document.getElementById('set-fonnte-token').value.trim();
+      state.settings.sheetsUrl = document.getElementById('set-sheets-url').value.trim();
+      state.settings.auth = {
+        id: document.getElementById('set-auth-id').value.trim() || 'admin',
+        pass: document.getElementById('set-auth-pass').value.trim() || 'dicigo2026'
+      };
+      saveState();
+      closeSettingsModal();
+      renderAll();
+      showToast('Pengaturan disimpan');
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById('modal-reset');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('modal-reset');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetData() {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      closeResetModal();
+      renderAll();
+      showToast('Data berhasil direset ke kondisi awal', 'fa-rotate-left');
+    }
+
+    function checkAuth() {
+      const overlay = document.getElementById('login-overlay');
+      const isAuth = sessionStorage.getItem(AUTH_SESSION_KEY) === 'true';
+      overlay.classList.toggle('hidden', isAuth);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const inputId = document.getElementById('login-id').value.trim();
+      const inputPass = document.getElementById('login-pass').value;
+      const errEl = document.getElementById('login-error');
+      const validId = (state.settings.auth && state.settings.auth.id) || 'admin';
+      const validPass = (state.settings.auth && state.settings.auth.pass) || 'dicigo2026';
+      if (inputId === validId && inputPass === validPass) {
+        sessionStorage.setItem(AUTH_SESSION_KEY, 'true');
+        errEl.classList.add('hidden');
+        document.getElementById('form-login').reset();
+        checkAuth();
+        showToast('Selamat datang kembali!', 'fa-lock-open');
+      } else {
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      document.getElementById('form-login').reset();
+      document.getElementById('login-error').classList.add('hidden');
+      checkAuth();
+    }
+
+    function toggleLoginPassword() {
+      const input = document.getElementById('login-pass');
+      const icon = document.getElementById('login-eye-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-regular fa-eye-slash';
+      } else {
+        input.type = 'password';
+        icon.className = 'fa-regular fa-eye';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      checkAuth();
+      renderAll();
+      if (state.settings && state.settings.sheetsUrl) {
+        pushToCloud(state.settings.sheetsUrl.trim());
+      }
+    });
+  </script>
+</body>
+</html>
