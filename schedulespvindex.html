@@ -907,7 +907,7 @@
       setCloudStatus('syncing', 'Menyimpan...');
       _cloudPushTimer = setTimeout(() => {
         pushToCloud(url);
-      }, 600);
+      }, 400);
     }
 
     async function pushToCloud(url) {
@@ -918,10 +918,10 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(state)
         });
-        setCloudStatus('ok', 'Tersinkron');
+        setCloudStatus('ok', 'Tersimpan');
       } catch (err) {
-        console.error('Gagal sinkron ke Google Sheets:', err);
-        setCloudStatus('error', 'Offline');
+        console.error('Gagal kirim ke Google Sheets:', err);
+        setCloudStatus('error', 'Gagal');
       }
     }
 
@@ -929,34 +929,11 @@
       const url = (state.settings && state.settings.sheetsUrl || '').trim();
       if (!url) {
         setCloudStatus('local', 'Lokal');
-        if (showNotif) showToast('URL Google Sheets belum diatur di Edit Info Header', 'fa-circle-info');
+        if (showNotif) showToast('Isi URL Web App Google Sheets di Edit Info Header', 'fa-circle-info');
         return;
       }
-      try {
-        setCloudStatus('syncing', 'Memuat...');
-        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
-        const data = await res.json();
-        if (data && !data.empty && Array.isArray(data.schedules)) {
-          data.settings = Object.assign({}, DEFAULT_STATE.settings, data.settings || {});
-          data.settings.sheetsUrl = url;
-          data.settings.auth = Object.assign({}, DEFAULT_STATE.settings.auth, (data.settings && data.settings.auth) || {});
-          data.settings.nomorSPV = Object.assign({}, DEFAULT_STATE.settings.nomorSPV, (data.settings && data.settings.nomorSPV) || {});
-          data.settings.namaPenerima = Object.assign({}, DEFAULT_STATE.settings.namaPenerima, (data.settings && data.settings.namaPenerima) || {});
-          state = data;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          renderAll();
-          setCloudStatus('ok', 'Tersinkron');
-          if (showNotif) showToast('Data berhasil disinkronkan dari Google Sheets!');
-        } else {
-          setCloudStatus('ok', 'Terhubung');
-          if (showNotif) showToast('Terhubung! Mengirim data lokal pertama kali...');
-          await pushToCloud(url);
-        }
-      } catch (err) {
-        console.error('Gagal menarik data dari Google Sheets:', err);
-        setCloudStatus('error', 'Gagal Sync');
-        if (showNotif) showToast('Gagal terhubung ke Google Sheets. Cek URL Web App.', 'fa-circle-exclamation');
-      }
+      await pushToCloud(url);
+      if (showNotif) showToast('Data dikirim langsung ke Google Sheets.');
     }
 
     // Helper: Format tanggal YYYY-MM-DD ke "Senin, 22/12/2026"
@@ -1861,7 +1838,7 @@
       checkAuth();
       renderAll();
       if (state.settings && state.settings.sheetsUrl) {
-        syncFromCloud(false);
+        pushToCloud(state.settings.sheetsUrl.trim());
       }
     });
   </script>
