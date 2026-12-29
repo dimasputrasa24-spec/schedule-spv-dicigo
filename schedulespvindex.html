@@ -476,6 +476,10 @@
                   <i class="fa-solid fa-building-user"></i>
                   <span>HRD</span>
                 </button>
+                <button type="button" id="wa-spv-Marketing" onclick="selectWaTarget('Marketing')" class="wa-spv-btn col-span-2 flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-tealcorp-mid font-semibold text-sm transition cursor-pointer">
+                  <i class="fa-solid fa-bullhorn"></i>
+                  <span>Team Marketing (On Boarding)</span>
+                </button>
               </div>
               <div class="mt-2.5 flex items-center justify-between text-xs text-slate-500">
                 <span>Nomor tujuan: <strong id="wa-target-phone" class="text-tealcorp-dark">6289605996718</strong></span>
@@ -515,7 +519,7 @@
               </button>
               <button onclick="sendToAllViaFonnte()" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-tealcorp-soft hover:bg-teal-100 text-tealcorp-dark border border-teal-200 text-xs font-bold transition cursor-pointer">
                 <i class="fa-solid fa-bullhorn"></i>
-                <span>Kirim Semua (4)</span>
+                <span>Kirim Semua (5)</span>
               </button>
             </div>
           </div>
@@ -737,6 +741,16 @@
               <input type="text" id="set-wa-hrd" placeholder="628xxxxxxxxxx" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
             </div>
           </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Sapaan / Nama Team Marketing</label>
+              <input type="text" id="set-nama-marketing" placeholder="Team Marketing" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">No. WA Team Marketing</label>
+              <input type="text" id="set-wa-marketing" placeholder="628xxxxxxxxxx" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            </div>
+          </div>
         </div>
         <div class="pt-2 border-t border-slate-100">
           <label class="block text-xs font-bold text-slate-600 mb-1">Token Fonnte API</label>
@@ -845,30 +859,35 @@
 
     const DEFAULT_STATE = {
       settings: {
-        periode: '22/12/2026 - 25/12/2026',
+        periode: '28/12/2026 - 31/12/2026',
         wilayah: 'Jabodetabek & Sekitarnya',
         fonnteToken: 'Vp8zmLTAM6Gs8wkS3orH',
         sheetsUrl: '',
         auth: { id: 'admin', pass: 'dicigo2026' },
-        nomorSPV: { Dimas: '6289605996718', Candra: '6287856827253', GM: '', HRD: '' },
-        namaPenerima: { GM: 'Bapak/Ibu General Manager', HRD: 'Bapak/Ibu HRD' }
+        nomorSPV: { Dimas: '6289605996718', Candra: '6287856827253', GM: '', HRD: '', Marketing: '' },
+        namaPenerima: { GM: 'Bapak/Ibu General Manager', HRD: 'Bapak/Ibu HRD', Marketing: 'Team Marketing' }
       },
       tugasMingguIni: {
         Dimas: 'Selamat pagi SPV Area! Minggu ini banyak agenda penting yang perlu kita tuntaskan bersama. Mari jalankan tiap jadwal sesuai rencana, pastikan update progres tepat waktu, dan selesaikan prioritas hingga tuntas. Cek selalu Daily Harian kamu ya',
         Candra: 'Selamat pagi SPV Area! Minggu ini banyak agenda penting yang perlu kita tuntaskan bersama. Mari jalankan tiap jadwal sesuai rencana, pastikan update progres tepat waktu, dan selesaikan prioritas hingga tuntas. Cek selalu Daily Harian kamu ya'
       },
       schedules: [
-        { id: 's1', tanggal: '2026-12-22', spv: 'Dimas', koridor: 'Jakarta', lokasi: 'Muncang Koja', locationType: 'outlet', agenda: 'Bantu clean dan perbaikan outlet', pic: 'Leader Outlet/Crew staff', status: 'Selesai' },
-        { id: 's2', tanggal: '2026-12-22', spv: 'Candra', koridor: 'Bekasi', lokasi: 'Ciracas', locationType: 'outlet', agenda: 'Pencarian lokasi untuk kartini', pic: 'Pencarian lokasi', status: 'Selesai' },
-        { id: 's3', tanggal: '2026-12-23', spv: 'Dimas', koridor: 'Jakarta', lokasi: 'Muncang Koja', locationType: 'outlet', agenda: 'Bantu clean dan perbaikan outlet', pic: 'Leader Outlet/Crew staff', status: 'Dijadwalkan' },
-        { id: 's4', tanggal: '2026-12-23', spv: 'Candra', koridor: 'Bekasi', lokasi: 'Marakash', locationType: 'outlet', agenda: 'Visit dan refreshment web', pic: 'Leader Outlet/Crew staff', status: 'Dijadwalkan' },
-        { id: 's5', tanggal: '2026-12-24', spv: 'Dimas', koridor: 'Tangerang', lokasi: 'Pondok aren & Cipondoh', locationType: 'outlet', agenda: 'Visit dan refreshment web', pic: 'Leader Outlet/Crew staff', status: 'Dijadwalkan' },
-        { id: 's6', tanggal: '2026-12-24', spv: 'Candra', koridor: 'Bekasi', lokasi: 'Agus salim', locationType: 'outlet', agenda: 'Visit dan refreshment web', pic: 'Leader Outlet/Crew staff', status: 'Dijadwalkan' },
-        { id: 's7', tanggal: '2026-12-25', spv: 'Dimas', koridor: 'Tanggal Merah', lokasi: 'Tanggal Merah', locationType: 'holiday', agenda: 'Libur Nasional', pic: '-', status: 'Dijadwalkan' },
-        { id: 's8', tanggal: '2026-12-25', spv: 'Candra', koridor: 'Tanggal Merah', lokasi: 'Tanggal Merah', locationType: 'holiday', agenda: 'Libur Nasional', pic: '-', status: 'Dijadwalkan' }
+        { id: 's1', tanggal: '2026-12-28', spv: 'Candra', koridor: 'Bekasi', lokasi: 'Dicigo Agus Salim', locationType: 'outlet', agenda: 'Visit dan Refreshment web', pic: 'Leader outlet/Crew Staff', status: 'Dijadwalkan' },
+        { id: 's2', tanggal: '2026-12-28', spv: 'Dimas', koridor: 'Bekasi', lokasi: 'Dicigo Jatikramat', locationType: 'outlet', agenda: 'Visit dan Refreshment web', pic: 'Leader outlet/Crew Staff', status: 'Dijadwalkan' },
+        { id: 's3', tanggal: '2026-12-29', spv: 'Candra', koridor: 'Bekasi', lokasi: 'Dicigo Hankam', locationType: 'outlet', agenda: 'Visit dan Refreshment web', pic: 'Leader outlet/Crew Staff', status: 'Dijadwalkan' },
+        { id: 's4', tanggal: '2026-12-29', spv: 'Dimas', koridor: 'Kantor / HO', lokasi: 'Kantor / HO Dicigo', locationType: 'office', agenda: 'Daily Ceklist & Edukasi website outlet luar jabodetabek', pic: '-', status: 'Dijadwalkan' },
+        { id: 's5', tanggal: '2026-12-30', spv: 'Candra', koridor: 'Bekasi', lokasi: 'Dicigo Graha Prima', locationType: 'outlet', agenda: 'Visit dan Refreshment web', pic: 'Leader outlet/Crew Staff', status: 'Dijadwalkan' },
+        { id: 's6', tanggal: '2026-12-30', spv: 'Dimas', koridor: 'Tanggerang', lokasi: 'Dicigo Puri Beta', locationType: 'outlet', agenda: 'Visit dan Refreshment web', pic: 'Leader outlet/Crew Staff', status: 'Dijadwalkan' },
+        { id: 's7', tanggal: '2026-12-31', spv: 'Candra', koridor: 'Bekasi', lokasi: 'Kantor / HO Dicigo', locationType: 'office', agenda: 'Daily Ceklist', pic: '-', status: 'Dijadwalkan' },
+        { id: 's8', tanggal: '2026-12-31', spv: 'Dimas', koridor: 'Kantor / HO', lokasi: 'Kantor / HO Dicigo', locationType: 'office', agenda: 'Daily Ceklist', pic: '-', status: 'Dijadwalkan' }
       ],
       onboarding: [
-        { id: 'o1', outlet: 'Dicigo Setia Darma', spv: 'Candra', tanggal: '2026-12-29' }
+        { id: 'o1', outlet: 'Dicigo Setia Darma', spv: 'Dimas', tanggal: '2027-01-08' },
+        { id: 'o2', outlet: 'GDC (Depok)', spv: 'Candra', tanggal: '2027-01-15' },
+        { id: 'o3', outlet: 'Samarinda 2', spv: 'Dimas', tanggal: '2027-01-15' },
+        { id: 'o4', outlet: 'Semarang 2', spv: 'Dimas', tanggal: '2027-01-22' },
+        { id: 'o5', outlet: 'Dicigo Jatiwaringin', spv: 'Candra', tanggal: '2027-01-22' },
+        { id: 'o6', outlet: 'Dicigo Agus Salim', spv: 'Candra', tanggal: '2027-01-29' }
       ],
       outlets: DEFAULT_OUTLETS
     };
@@ -1286,43 +1305,83 @@
 
     function buildWaMessageGM() {
       const salam = getSalamWaktu();
-      const namaGM = (state.settings.namaPenerima && state.settings.namaPenerima.GM) || 'Bapak/Ibu General Manager';
+      const namaGM = (state.settings.namaPenerima && state.settings.namaPenerima.GM) || 'Bapak General Manager';
       const total = state.schedules.length;
       const selesai = state.schedules.filter(s => s.status === 'Selesai').length;
       const persen = total > 0 ? Math.round((selesai / total) * 1000) / 10 : 0;
 
       let teks = `${salam}, ${namaGM} 🙏\n\n`;
-      teks += `📊 *LAPORAN EKSEKUTIF KUNJUNGAN SPV AREA*\nPeriode: ${state.settings.periode}\nWilayah: ${state.settings.wilayah}\n\n`;
-      teks += `📈 *Ringkasan Realisasi:*\n• Total Rencana Kunjungan: ${total} agenda\n• Realisasi Selesai: ${selesai} agenda (${persen}%)\n\n`;
+      teks += `Izin menyampaikan *Laporan Rencana & Realisasi Kunjungan SPV Area* sebagai bahan evaluasi dan koordinasi:\n\n`;
+      teks += `📊 *RINGKASAN EKSEKUTIF*\n`;
+      teks += `• Periode: ${state.settings.periode}\n`;
+      teks += `• Wilayah: ${state.settings.wilayah}\n`;
+      teks += `• Total Rencana Kunjungan: ${total} agenda\n`;
+      teks += `• Realisasi Selesai: ${selesai} agenda (${persen}%)\n\n`;
+      teks += `━━━━━━━━━━━━━━━━━━━━\n`;
+      teks += `🗓️ *RINCIAN AGENDA SPV AREA*\n`;
+
       ['Dimas', 'Candra'].forEach((spv) => {
-        const items = state.schedules.filter(s => s.spv === spv).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+        const items = state.schedules
+          .filter(s => s.spv === spv)
+          .sort((a, b) => a.tanggal.localeCompare(b.tanggal));
         const spvSelesai = items.filter(s => s.status === 'Selesai').length;
-        teks += `*${spv}* (${spvSelesai}/${items.length} selesai)\n`;
-        items.forEach((item) => {
-          const infoTgl = formatTanggalIndo(item.tanggal);
-          teks += `- ${infoTgl.tanggal} | ${item.lokasi} (${item.koridor}) — ${item.agenda} [${item.status}]\n`;
-        });
-        teks += `\n`;
+        teks += `\n👤 *SPV Area: ${spv}* (${spvSelesai}/${items.length} selesai)\n`;
+        if (items.length === 0) {
+          teks += `   - Belum ada agenda tercatat.\n`;
+        } else {
+          items.forEach((item, idx) => {
+            const infoTgl = formatTanggalIndo(item.tanggal);
+            const { isHoliday, isLibur, isOffice } = classifySchedule(item);
+            const tagLoc = isHoliday ? ' [Tanggal Merah]' : isLibur ? ' [Libur]' : isOffice ? ' [Kantor/HO]' : '';
+            teks += `   ${idx + 1}. ${infoTgl.hari}, ${infoTgl.tanggal} — *${item.lokasi}*${tagLoc}\n`;
+            teks += `      • Koridor: ${item.koridor} | Agenda: ${item.agenda} [${item.status}]\n`;
+          });
+        }
       });
+
+      if (state.onboarding && state.onboarding.length > 0) {
+        teks += `\n━━━━━━━━━━━━━━━━━━━━\n`;
+        teks += `🚀 *JADWAL ON BOARDING GRAND OPENING*\n`;
+        const obSorted = [...state.onboarding].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+        obSorted.forEach((ob, i) => {
+          const infoTglOB = formatTanggalIndo(ob.tanggal);
+          teks += `${i + 1}. *${ob.outlet}* | PIC SPV: ${ob.spv} | Tanggal: ${infoTglOB.hari}, ${infoTglOB.tanggal}\n`;
+        });
+      }
+
+      teks += `\nMohon informasinya apabila terdapat penyesuaian administrasi atau penugasan. Terima kasih atas perhatiannya. 🙏\n\n`;
+      teks += `Hormat kami,\n*Tim Operasional SPV Area — Dicigo*`;
       return teks.trim();
     }
 
-    function buildWaMessageHRD() {
+    function buildWaMessageMarketing() {
       const salam = getSalamWaktu();
-      const namaHRD = (state.settings.namaPenerima && state.settings.namaPenerima.HRD) || 'Bapak/Ibu HRD';
-      const total = state.schedules.length;
-      const selesai = state.schedules.filter(s => s.status === 'Selesai').length;
-      let teks = `${salam}, ${namaHRD}.\nRekap Jadwal Tugas Lapangan SPV Area Dicigo\nPeriode: ${state.settings.periode}\nTotal: ${total} | Selesai: ${selesai}\n\n`;
-      state.schedules.slice().sort((a, b) => a.tanggal.localeCompare(b.tanggal)).forEach((item) => {
-        const infoTgl = formatTanggalIndo(item.tanggal);
-        teks += `- ${infoTgl.tanggal} | ${item.spv} | ${item.koridor} | ${item.lokasi} | ${item.status}\n`;
-      });
+      const namaMarketing = (state.settings.namaPenerima && state.settings.namaPenerima.Marketing) || 'Team Marketing';
+      const obSorted = [...(state.onboarding || [])].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+
+      let teks = `${salam}, ${namaMarketing} 🙏\n\n`;
+      teks += `Izin menginformasikan *Jadwal On Boarding Grand Opening* outlet baru Dicigo untuk kebutuhan koordinasi materi promosi & kampanye:\n\n`;
+      teks += `🚀 *DAFTAR ON BOARDING GRAND OPENING*\n`;
+      if (obSorted.length === 0) {
+        teks += `- Belum ada jadwal On Boarding Grand Opening saat ini.\n`;
+      } else {
+        obSorted.forEach((ob, i) => {
+          const infoTglOB = formatTanggalIndo(ob.tanggal);
+          const cd = getCountdownInfo(ob.tanggal);
+          teks += `${i + 1}. *${ob.outlet}*\n`;
+          teks += `   • Tanggal GO: ${infoTglOB.hari}, ${infoTglOB.tanggal} (${cd.label})\n`;
+          teks += `   • PIC SPV Area: ${ob.spv}\n`;
+        });
+      }
+      teks += `\nMohon bantuannya untuk persiapan kebutuhan marketing menjelang Grand Opening. Terima kasih atas kerja samanya. 🙏\n\n`;
+      teks += `Salam,\n*Tim Operasional SPV Area — Dicigo*`;
       return teks.trim();
     }
 
     function buildWaMessage(target) {
       if (target === 'GM') return buildWaMessageGM();
       if (target === 'HRD') return buildWaMessageHRD();
+      if (target === 'Marketing') return buildWaMessageMarketing();
 
       const items = state.schedules.filter(s => s.spv === target).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
       const obItems = state.onboarding.filter(o => o.spv === target).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
@@ -1360,6 +1419,9 @@
       } else if (activeWaSPV === 'HRD') {
         document.getElementById('wa-preview-name').textContent = state.settings.namaPenerima.HRD || 'HRD';
         document.getElementById('wa-avatar').textContent = 'HR';
+      } else if (activeWaSPV === 'Marketing') {
+        document.getElementById('wa-preview-name').textContent = state.settings.namaPenerima.Marketing || 'Team Marketing';
+        document.getElementById('wa-avatar').textContent = 'MK';
       } else {
         document.getElementById('wa-preview-name').textContent = `SPV Area - ${activeWaSPV}`;
         document.getElementById('wa-avatar').textContent = activeWaSPV.charAt(0).toUpperCase();
@@ -1416,7 +1478,7 @@
     }
 
     function sendToGMAndHRD() { sendBatchViaFonnte(['GM', 'HRD']); }
-    function sendToAllViaFonnte() { sendBatchViaFonnte(['Dimas', 'Candra', 'GM', 'HRD']); }
+    function sendToAllViaFonnte() { sendBatchViaFonnte(['Dimas', 'Candra', 'GM', 'HRD', 'Marketing']); }
 
     function copyWaMessage() {
       const ta = document.createElement('textarea');
@@ -1633,6 +1695,8 @@
       document.getElementById('set-wa-gm').value = state.settings.nomorSPV.GM || '';
       document.getElementById('set-nama-hrd').value = (state.settings.namaPenerima && state.settings.namaPenerima.HRD) || 'Bapak/Ibu HRD';
       document.getElementById('set-wa-hrd').value = state.settings.nomorSPV.HRD || '';
+      document.getElementById('set-nama-marketing').value = (state.settings.namaPenerima && state.settings.namaPenerima.Marketing) || 'Team Marketing';
+      document.getElementById('set-wa-marketing').value = state.settings.nomorSPV.Marketing || '';
       document.getElementById('set-fonnte-token').value = state.settings.fonnteToken || '';
       document.getElementById('set-sheets-url').value = state.settings.sheetsUrl || '';
       document.getElementById('set-auth-id').value = (state.settings.auth && state.settings.auth.id) || 'admin';
@@ -1656,9 +1720,11 @@
       state.settings.nomorSPV.Candra = document.getElementById('set-wa-candra').value.trim();
       state.settings.nomorSPV.GM = document.getElementById('set-wa-gm').value.trim();
       state.settings.nomorSPV.HRD = document.getElementById('set-wa-hrd').value.trim();
+      state.settings.nomorSPV.Marketing = document.getElementById('set-wa-marketing').value.trim();
       state.settings.namaPenerima = state.settings.namaPenerima || {};
       state.settings.namaPenerima.GM = document.getElementById('set-nama-gm').value.trim() || 'Bapak/Ibu General Manager';
       state.settings.namaPenerima.HRD = document.getElementById('set-nama-hrd').value.trim() || 'Bapak/Ibu HRD';
+      state.settings.namaPenerima.Marketing = document.getElementById('set-nama-marketing').value.trim() || 'Team Marketing';
       state.settings.fonnteToken = document.getElementById('set-fonnte-token').value.trim();
       state.settings.sheetsUrl = document.getElementById('set-sheets-url').value.trim();
       state.settings.auth = {
