@@ -756,10 +756,13 @@
           </div>
         </div>
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-          <button type="button" onclick="closeOnboardingModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 cursor-pointer">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-tealcorp-dark hover:bg-tealcorp-mid text-white text-sm font-semibold shadow-sm cursor-pointer">Simpan Outlet</button>
+          <button type="button" onclick="closePdfModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 cursor-pointer">Batal</button>
+          <button type="button" onclick="generateAndPrintPDF()" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-print"></i>
+            <span>Cetak / Unduh PDF</span>
+          </button>
         </div>
-      </form>
+      </div>
     </div>
   </div>
 
