@@ -354,6 +354,39 @@
           </div>
         </section>
 
+        <!-- Panel Penyelesaian Masalah Bulan Ini (Berdasarkan Email di Sheet) -->
+        <section id="problem-solving-panel" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-tealcorp-dark flex items-center gap-2">
+                <i class="fa-solid fa-trophy text-goldaccent"></i>
+                <span>Penyelesaian Masalah Bulan Ini</span>
+              </h3>
+              <p class="text-[11px] text-slate-500">Dihitung otomatis dari tab <strong>Feedback Masalah / Database masalah</strong> berdasarkan email (<code>dimasputrasa24</code> = Dimas, <code>ardnac</code> = Candra).</p>
+            </div>
+            <span id="ps-leader-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 w-fit">
+              <i class="fa-solid fa-award"></i>
+              <span>Belum ada data bulan ini</span>
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl border border-sky-100 bg-sky-50/60 p-3.5 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-sky-800">Dimas (dimasputrasa24)</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Total penyelesaian bulan ini</div>
+              </div>
+              <div class="text-2xl font-extrabold text-sky-700" id="ps-dimas-count">0</div>
+            </div>
+            <div class="rounded-xl border border-teal-100 bg-tealcorp-soft/70 p-3.5 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-tealcorp-dark">Candra (ardnac)</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Total penyelesaian bulan ini</div>
+              </div>
+              <div class="text-2xl font-extrabold text-tealcorp-dark" id="ps-candra-count">0</div>
+            </div>
+          </div>
+        </section>
+
         <!-- TAB KHUSUS: TUGAS SPV AREA SAAT DI KANTOR / HO -->
         <section id="tab-kantor" class="hidden fade-in space-y-4">
           <div class="bg-white rounded-2xl border border-indigo-200/80 shadow-sm overflow-hidden">
@@ -1343,6 +1376,7 @@
       renderHeader();
       renderKPI();
       renderSpvPerformance();
+      renderProblemSolvingStats();
       renderSchedules();
       renderOutlets();
       renderOutletDatalist();
@@ -1354,73 +1388,100 @@
 
     function renderHeader() {
       const wilayahEl = document.getElementById('header-wilayah');
-      if (wilayahEl) wilayahEl.textContent = state.settings.wilayah || 'Jabodetabek & Sekitarnya';
-      const countEl = document.getElementById('tab-outlet-count');
-      if (countEl) countEl.textContent = state.outlets.length;
+      if (wilayahEl) {
+        wilayahEl.textContent = (state.settings && state.settings.wilayah) || 'Jabodetabek & Sekitarnya';
+      }
+      const outletCountEl = document.getElementById('tab-outlet-count');
+      if (outletCountEl) {
+        outletCountEl.textContent = Array.isArray(state.outlets) ? state.outlets.length : 0;
+      }
+      const timeEl = document.getElementById('wa-time');
+      if (timeEl) {
+        const now = new Date();
+        timeEl.textContent = now.toTimeString().slice(0, 5);
+      }
     }
 
     function renderKPI() {
-      const total = state.schedules.length;
-      const selesai = state.schedules.filter(s => s.status === 'Selesai').length;
-      const persen = total > 0 ? Math.round((selesai / total) * 100) : 0;
-      document.getElementById('kpi-total').textContent = total;
-      document.getElementById('kpi-selesai').textContent = selesai;
-      document.getElementById('kpi-persen').textContent = `${persen}%`;
-      document.getElementById('kpi-ratio').textContent = `(${selesai}/${total})`;
-      document.getElementById('kpi-progress-bar').style.width = `${persen}%`;
-      document.getElementById('kpi-onboarding').textContent = state.onboarding.length;
+      const schedules = Array.isArray(state.schedules) ? state.schedules : [];
+      const onboarding = Array.isArray(state.onboarding) ? state.onboarding : [];
+      const total = schedules.length;
+      const selesai = schedules.filter(s => s.status === 'Selesai').length;
+      const pct = total > 0 ? Math.round((selesai / total) * 100) : 0;
+
+      const totalEl = document.getElementById('kpi-total');
+      const selesaiEl = document.getElementById('kpi-selesai');
+      const persenEl = document.getElementById('kpi-persen');
+      const ratioEl = document.getElementById('kpi-ratio');
+      const barEl = document.getElementById('kpi-progress-bar');
+      const obEl = document.getElementById('kpi-onboarding');
+
+      if (totalEl) totalEl.textContent = total;
+      if (selesaiEl) selesaiEl.textContent = selesai;
+      if (persenEl) persenEl.textContent = `${pct}%`;
+      if (ratioEl) ratioEl.textContent = `(${selesai}/${total})`;
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (obEl) obEl.textContent = onboarding.length;
     }
 
     function renderSpvPerformance() {
+      const schedules = Array.isArray(state.schedules) ? state.schedules : [];
+      const outlets = Array.isArray(state.outlets) ? state.outlets : [];
+
       ['Dimas', 'Candra'].forEach(spv => {
         const key = spv.toLowerCase();
-        const mySched = state.schedules.filter(s => s.spv === spv);
-        const done = mySched.filter(s => s.status === 'Selesai').length;
-        const pct = mySched.length > 0 ? Math.round((done / mySched.length) * 100) : 0;
-        const outlets = state.outlets.filter(o => o.spv === spv).length;
-        const kantor = mySched.filter(s => /kantor|ho/i.test(s.koridor || '') || /kantor|ho/i.test(s.lokasi || '')).length;
+        const mine = schedules.filter(s => s.spv === spv);
+        const done = mine.filter(s => s.status === 'Selesai').length;
+        const pct = mine.length > 0 ? Math.round((done / mine.length) * 100) : 0;
+        const outletCount = outlets.filter(o => o.spv === spv).length;
+        const kantorCount = mine.filter(s => /kantor|ho/i.test(`${s.koridor || ''} ${s.lokasi || ''}`)).length;
 
         const subEl = document.getElementById(`perf-${key}-sub`);
         const pctEl = document.getElementById(`perf-${key}-pct`);
         const barEl = document.getElementById(`perf-${key}-bar`);
-        const outEl = document.getElementById(`perf-${key}-outlet`);
-        const hoEl = document.getElementById(`perf-${key}-kantor`);
-        if (subEl) subEl.textContent = `${done}/${mySched.length} jadwal selesai`;
+        const outletEl = document.getElementById(`perf-${key}-outlet`);
+        const kantorEl = document.getElementById(`perf-${key}-kantor`);
+
+        if (subEl) subEl.textContent = `${done}/${mine.length} jadwal selesai`;
         if (pctEl) pctEl.textContent = `${pct}%`;
         if (barEl) barEl.style.width = `${pct}%`;
-        if (outEl) outEl.textContent = `Outlet dipegang: ${outlets}`;
-        if (hoEl) hoEl.textContent = `Jadwal Kantor/HO: ${kantor}`;
+        if (outletEl) outletEl.textContent = `Outlet dipegang: ${outletCount}`;
+        if (kantorEl) kantorEl.textContent = `Jadwal Kantor/HO: ${kantorCount}`;
       });
     }
 
     function renderSchedules() {
       const tbody = document.getElementById('schedule-tbody');
       if (!tbody) return;
-      if (state.schedules.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-400 text-sm">Belum ada jadwal kunjungan.</td></tr>';
+      const list = [...(state.schedules || [])].sort((a, b) => (a.tanggal || '').localeCompare(b.tanggal || ''));
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 px-4 text-center text-slate-400">Belum ada jadwal kunjungan.</td></tr>`;
         return;
       }
-      const sorted = [...state.schedules].sort((a, b) => (a.tanggal || '').localeCompare(b.tanggal || ''));
-      tbody.innerHTML = sorted.map(item => {
-        const t = formatTanggalIndo(item.tanggal);
+
+      tbody.innerHTML = list.map(item => {
+        const info = formatTanggalIndo(item.tanggal);
         const isDone = item.status === 'Selesai';
-        const statusCls = isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700';
-        const spvCls = item.spv === 'Dimas' ? 'bg-sky-50 text-sky-700' : 'bg-tealcorp-soft text-tealcorp-dark';
+        const badgeCls = isDone
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : 'bg-amber-50 text-amber-700 border-amber-200';
         return `
           <tr class="hover:bg-slate-50/80 transition">
             <td class="py-3 px-4 whitespace-nowrap">
-              <div class="font-semibold text-slate-800 text-xs">${t.hari}</div>
-              <div class="text-[11px] text-slate-500">${t.tanggal}</div>
+              <div class="font-semibold text-slate-800">${info.tanggal}</div>
+              <div class="text-[11px] text-slate-400">${info.hari}</div>
             </td>
-            <td class="py-3 px-4 whitespace-nowrap">
-              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${spvCls}">${item.spv}</span>
-            </td>
-            <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">${item.koridor || '-'}</td>
-            <td class="py-3 px-4 font-semibold text-slate-800 text-xs sm:text-sm">${item.lokasi}</td>
-            <td class="py-3 px-4 text-xs text-slate-600">${item.agenda}</td>
-            <td class="py-3 px-4 text-xs text-slate-500">${item.pic || '-'}</td>
+            <td class="py-3 px-4 whitespace-nowrap font-semibold text-tealcorp-dark">${item.spv}</td>
+            <td class="py-3 px-4 whitespace-nowrap text-slate-600">${item.koridor || '-'}</td>
+            <td class="py-3 px-4 font-medium text-slate-800">${item.lokasi || '-'}</td>
+            <td class="py-3 px-4 text-slate-600">${item.agenda || '-'}</td>
+            <td class="py-3 px-4 text-slate-500">${item.pic || '-'}</td>
             <td class="py-3 px-4 text-center whitespace-nowrap">
-              <button onclick="toggleScheduleStatus('${item.id}')" class="px-2.5 py-1 rounded-full text-xs font-bold ${statusCls} cursor-pointer">${item.status}</button>
+              <button onclick="toggleScheduleStatus('${item.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${badgeCls} cursor-pointer" title="Klik untuk ubah status">
+                <i class="fa-solid ${isDone ? 'fa-circle-check' : 'fa-clock'}"></i>
+                <span>${item.status}</span>
+              </button>
             </td>
             <td class="py-3 px-4 text-center whitespace-nowrap">
               <button onclick="openRescheduleModal('${item.id}')" class="p-1.5 text-slate-500 hover:text-amber-600 cursor-pointer" title="Reschedule & Kirim WA">
@@ -1437,52 +1498,56 @@
       }).join('');
     }
 
-    function isOutletVisited(outlet) {
-      if (outlet.visitedManual) return true;
-      const lower = (outlet.name || '').toLowerCase().trim();
-      return state.schedules.some(s => s.status === 'Selesai' && (s.lokasi || '').toLowerCase().trim() === lower);
+    function toggleOutletVisitedManual(outletId) {
+      const outlet = (state.outlets || []).find(o => o.id === outletId);
+      if (!outlet) return;
+      outlet.visitedManual = !outlet.visitedManual;
+      saveState();
+      renderOutlets();
+      showToast(`Status ${outlet.name} diperbarui`);
     }
 
     function renderOutlets() {
       const tbody = document.getElementById('outlet-tbody');
-      const empty = document.getElementById('outlet-empty');
+      const emptyEl = document.getElementById('outlet-empty');
       if (!tbody) return;
-      const areaFilter = document.getElementById('filter-outlet-area').value;
-      const spvFilter = document.getElementById('filter-outlet-spv').value;
-      const statusFilter = document.getElementById('filter-outlet-status').value;
-      const q = (document.getElementById('search-outlet').value || '').toLowerCase().trim();
 
-      const filtered = state.outlets.filter(o => {
+      const areaFilter = (document.getElementById('filter-outlet-area') && document.getElementById('filter-outlet-area').value) || 'Semua';
+      const spvFilter = (document.getElementById('filter-outlet-spv') && document.getElementById('filter-outlet-spv').value) || 'Semua';
+      const statusFilter = (document.getElementById('filter-outlet-status') && document.getElementById('filter-outlet-status').value) || 'Semua';
+      const search = ((document.getElementById('search-outlet') && document.getElementById('search-outlet').value) || '').trim().toLowerCase();
+
+      const filtered = (state.outlets || []).filter(o => {
         if (areaFilter !== 'Semua' && o.area !== areaFilter) return false;
         if (spvFilter !== 'Semua' && o.spv !== spvFilter) return false;
         const visited = isOutletVisited(o);
         if (statusFilter === 'Sudah' && !visited) return false;
         if (statusFilter === 'Belum' && visited) return false;
-        if (q && !(o.name || '').toLowerCase().includes(q) && !(o.area || '').toLowerCase().includes(q)) return false;
+        if (search && !(o.name || '').toLowerCase().includes(search) && !(o.area || '').toLowerCase().includes(search)) return false;
         return true;
       });
 
+      if (emptyEl) emptyEl.classList.toggle('hidden', filtered.length > 0);
       if (filtered.length === 0) {
         tbody.innerHTML = '';
-        if (empty) empty.classList.remove('hidden');
         return;
       }
-      if (empty) empty.classList.add('hidden');
+
       tbody.innerHTML = filtered.map((o, idx) => {
         const visited = isOutletVisited(o);
-        const badge = visited
-          ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Sudah Dikunjungi</span>'
-          : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Belum Dikunjungi</span>';
-        const spvCls = o.spv === 'Dimas' ? 'bg-sky-50 text-sky-700' : 'bg-tealcorp-soft text-tealcorp-dark';
+        const statusBadge = visited
+          ? '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-check"></i> Sudah Dikunjungi</span>'
+          : '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">Belum</span>';
         return `
           <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-3 px-4 text-center text-xs font-semibold text-slate-400">${idx + 1}</td>
-            <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">${o.area}</td>
-            <td class="py-3 px-4 font-semibold text-slate-800 text-xs sm:text-sm">${o.name}</td>
-            <td class="py-3 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${spvCls}">${o.spv}</span></td>
-            <td class="py-3 px-4 text-center whitespace-nowrap">${badge}</td>
-            <td class="py-3 px-4 text-center whitespace-nowrap">
-              <button onclick="quickScheduleOutlet('${o.id}')" class="px-2.5 py-1 rounded-lg bg-tealcorp-soft hover:bg-teal-100 text-tealcorp-dark text-xs font-bold cursor-pointer">+ Jadwalkan</button>
+            <td class="py-3 px-4 text-center text-slate-400 font-semibold">${idx + 1}</td>
+            <td class="py-3 px-4 whitespace-nowrap text-slate-600">${o.area}</td>
+            <td class="py-3 px-4 font-semibold text-slate-800">${o.name}</td>
+            <td class="py-3 px-4 whitespace-nowrap text-tealcorp-dark font-medium">${o.spv}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">${statusBadge}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap space-x-1">
+              <button onclick="quickScheduleOutlet('${o.id}')" class="px-2.5 py-1 rounded-lg bg-tealcorp-soft text-tealcorp-dark hover:bg-teal-100 text-xs font-semibold cursor-pointer">Jadwalkan</button>
+              <button onclick="toggleOutletVisitedManual('${o.id}')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-semibold cursor-pointer">${visited ? 'Batal' : 'Tandai'}</button>
             </td>
           </tr>`;
       }).join('');
@@ -1491,147 +1556,229 @@
     function renderOutletDatalist() {
       const dl = document.getElementById('outlet-datalist');
       if (!dl) return;
-      dl.innerHTML = state.outlets.map(o => `<option value="${o.name}"></option>`).join('');
+      dl.innerHTML = (state.outlets || []).map(o => `<option value="${o.name}"></option>`).join('');
     }
 
     function renderOnboarding() {
       const grid = document.getElementById('onboarding-grid');
-      const empty = document.getElementById('onboarding-empty');
+      const emptyEl = document.getElementById('onboarding-empty');
       if (!grid) return;
-      if (state.onboarding.length === 0) {
+
+      const list = [...(state.onboarding || [])].sort((a, b) => (a.tanggal || '').localeCompare(b.tanggal || ''));
+      if (emptyEl) emptyEl.classList.toggle('hidden', list.length > 0);
+      if (list.length === 0) {
         grid.innerHTML = '';
-        if (empty) empty.classList.remove('hidden');
         return;
       }
-      if (empty) empty.classList.add('hidden');
-      const sorted = [...state.onboarding].sort((a, b) => (a.tanggal || '').localeCompare(b.tanggal || ''));
-      grid.innerHTML = sorted.map(ob => {
-        const t = formatTanggalIndo(ob.tanggal);
+
+      grid.innerHTML = list.map(ob => {
+        const dt = formatTanggalIndo(ob.tanggal);
         const cd = getCountdownInfo(ob.tanggal);
         return `
-          <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/50 flex flex-col justify-between gap-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
                 <h3 class="font-bold text-slate-800 text-sm">${ob.outlet}</h3>
-                <p class="text-xs text-slate-500 mt-0.5">SPV: <strong class="text-tealcorp-dark">${ob.spv}</strong></p>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${cd.cls} shrink-0">${cd.text}</span>
               </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap ${cd.cls}">${cd.text}</span>
+              <p class="text-xs text-slate-500 mt-1.5">
+                <i class="fa-regular fa-calendar mr-1"></i>${dt.hari}, ${dt.tanggal}
+              </p>
+              <p class="text-xs font-semibold text-tealcorp-dark mt-1">
+                <i class="fa-solid fa-user-tie mr-1"></i>SPV: ${ob.spv}
+              </p>
             </div>
-            <div class="flex items-center justify-between pt-2 border-t border-slate-200/70">
-              <span class="text-xs text-slate-600"><i class="fa-regular fa-calendar mr-1 text-goldaccent"></i>${t.hari}, ${t.tanggal}</span>
-              <div class="flex items-center gap-1">
-                <button onclick="openOnboardingModal('${ob.id}')" class="p-1.5 text-slate-500 hover:text-tealcorp-dark cursor-pointer"><i class="fa-regular fa-pen-to-square"></i></button>
-                <button onclick="deleteOnboarding('${ob.id}')" class="p-1.5 text-slate-500 hover:text-rose-600 cursor-pointer"><i class="fa-regular fa-trash-can"></i></button>
-              </div>
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/70">
+              <button onclick="openOnboardingModal('${ob.id}')" class="text-xs font-semibold text-slate-600 hover:text-tealcorp-dark cursor-pointer">Edit</button>
+              <button onclick="deleteOnboarding('${ob.id}')" class="text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">Hapus</button>
             </div>
           </div>`;
       }).join('');
     }
 
     function renderTugasKantorPanel() {
-      const d = document.getElementById('panel-tugas-kantor-Dimas');
-      const c = document.getElementById('panel-tugas-kantor-Candra');
-      if (d) d.value = (state.tugasKantor && state.tugasKantor.Dimas) || '';
-      if (c) c.value = (state.tugasKantor && state.tugasKantor.Candra) || '';
+      ['Dimas', 'Candra'].forEach(spv => {
+        const el = document.getElementById(`panel-tugas-kantor-${spv}`);
+        if (el && document.activeElement !== el) {
+          el.value = (state.tugasKantor && state.tugasKantor[spv]) || '';
+        }
+      });
     }
 
     function renderExternalSheets() {
       const tabsEl = document.getElementById('external-sheet-tabs');
       const contentEl = document.getElementById('external-sheet-content');
       if (!tabsEl || !contentEl) return;
-      const sheetNames = Object.keys(state.externalSheets || {});
-      if (sheetNames.length === 0) {
+
+      const sheets = state.externalSheets || {};
+      const names = Object.keys(sheets);
+      if (names.length === 0) {
         tabsEl.innerHTML = '';
-        contentEl.innerHTML = '<div class="p-8 text-center text-sm text-slate-400">Belum ada data tab eksternal. Pastikan URL Web App Google Sheets sudah diisi di <strong>Edit Info Header</strong> lalu klik <strong>Sinkron</strong>.</div>';
+        contentEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Belum ada data tab eksternal. Pastikan URL Web App Google Sheets sudah diisi di <strong>Edit Info Header</strong> lalu klik <strong>Sinkron</strong>.</div>`;
         return;
       }
-      if (!activeExternalSheet || !state.externalSheets[activeExternalSheet]) {
-        activeExternalSheet = sheetNames[0];
+
+      if (!activeExternalSheet || !sheets[activeExternalSheet]) {
+        activeExternalSheet = names[0];
       }
-      tabsEl.innerHTML = sheetNames.map(name => {
+
+      tabsEl.innerHTML = names.map(name => {
         const active = name === activeExternalSheet;
-        return `<button type="button" onclick="selectExternalSheet('${name.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${active ? 'bg-tealcorp-dark text-white border-tealcorp-dark' : 'bg-white text-slate-600 border-slate-200 hover:border-tealcorp-mid'}">${name}</button>`;
+        const cls = active
+          ? 'bg-tealcorp-dark text-white border-tealcorp-dark'
+          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+        return `<button type="button" onclick="selectExternalSheet('${name.replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl border text-xs font-bold transition cursor-pointer ${cls}">${name}</button>`;
       }).join('');
 
-      const rows = state.externalSheets[activeExternalSheet];
-      if (!rows) {
-        contentEl.innerHTML = '<div class="p-6 text-center text-sm text-slate-400">Tab ini kosong.</div>';
-        return;
-      }
-
-      // Normalisasi berbagai format dari Apps Script (array 2D, {headers, rows}, atau array of objects)
-      let header = [];
-      let bodyRows = [];
-
-      if (Array.isArray(rows)) {
-        if (rows.length === 0) {
-          contentEl.innerHTML = '<div class="p-6 text-center text-sm text-slate-400">Tab ini kosong.</div>';
-          return;
-        }
-        if (Array.isArray(rows[0])) {
-          header = rows[0];
-          bodyRows = rows.slice(1);
-        } else if (rows[0] && typeof rows[0] === 'object') {
-          header = Object.keys(rows[0]);
-          bodyRows = rows.map(obj => header.map(k => obj[k]));
-        }
-      } else if (typeof rows === 'object') {
-        if (Array.isArray(rows.headers) && Array.isArray(rows.rows)) {
-          header = rows.headers;
-          bodyRows = rows.rows.map(r => Array.isArray(r) ? r : header.map(k => r[k]));
-        } else if (Array.isArray(rows.header) && Array.isArray(rows.data)) {
-          header = rows.header;
-          bodyRows = rows.data.map(r => Array.isArray(r) ? r : header.map(k => r[k]));
-        } else if (Array.isArray(rows.values) && rows.values.length > 0) {
-          header = rows.values[0];
-          bodyRows = rows.values.slice(1);
-        }
-      }
-
+      const { header, bodyRows } = normalizeSheetRows(sheets[activeExternalSheet]);
       if (header.length === 0) {
-        contentEl.innerHTML = '<div class="p-6 text-center text-sm text-slate-400">Tab ini kosong atau format tidak dikenali.</div>';
+        contentEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Tab ini kosong.</div>`;
         return;
       }
+
+      const thHtml = header.map(h => `<th class="py-3 px-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200 whitespace-nowrap">${h || '-'}</th>`).join('');
+      const trHtml = bodyRows.slice(0, 100).map(r => {
+        const tds = header.map((_, i) => {
+          const val = getSheetRowValue(r, header, i);
+          const display = (val === null || val === undefined || String(val).trim() === '') ? '-' : String(val);
+          return `<td class="py-2.5 px-3.5 text-xs text-slate-700 border-b border-slate-100 whitespace-nowrap">${display}</td>`;
+        }).join('');
+        return `<tr class="hover:bg-slate-50/70">${tds}</tr>`;
+      }).join('');
 
       contentEl.innerHTML = `
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="bg-slate-50 border-b border-slate-200">
-              ${header.map(h => `<th class="py-2.5 px-3 font-bold text-slate-600 whitespace-nowrap">${h !== undefined && h !== null && h !== '' ? h : '-'}</th>`).join('')}
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">
-            ${bodyRows.map(r => `<tr class="hover:bg-slate-50/70">${header.map((h, i) => {
-              let val = '';
-              if (Array.isArray(r)) {
-                val = r[i];
-              } else if (r && typeof r === 'object') {
-                if (Object.prototype.hasOwnProperty.call(r, h)) {
-                  val = r[h];
-                } else {
-                  const targetKey = String(h || '').trim().toLowerCase();
-                  const foundKey = Object.keys(r).find(k => String(k).trim().toLowerCase() === targetKey);
-                  val = foundKey ? r[foundKey] : '';
-                }
-              }
-              return `<td class="py-2 px-3 text-slate-700 whitespace-nowrap">${val !== undefined && val !== null && val !== '' ? val : '-'}</td>`;
-            }).join('')}</tr>`).join('')}
-          </tbody>
+        <table class="w-full border-collapse">
+          <thead><tr>${thHtml}</tr></thead>
+          <tbody>${trHtml || `<tr><td colspan="${header.length}" class="p-6 text-center text-xs text-slate-400">Tidak ada baris data.</td></tr>`}</tbody>
         </table>`;
-      const hasAnyValue = bodyRows.some(r => {
-        if (Array.isArray(r)) return r.some(v => v !== undefined && v !== null && String(v).trim() !== '');
-        if (r && typeof r === 'object') return Object.values(r).some(v => v !== undefined && v !== null && String(v).trim() !== '');
-        return false;
-      });
-      if (!hasAnyValue && bodyRows.length > 0) {
-        const sample = JSON.stringify(bodyRows[0]);
-        contentEl.insertAdjacentHTML('afterbegin', `<div class="p-3 bg-amber-50 border-b border-amber-200 text-[11px] text-amber-800"><strong>Info format data:</strong> Baris terbaca tetapi nilainya kosong. Contoh baris pertama: <code class="break-all">${sample}</code></div>`);
-      }
     }
 
     function selectExternalSheet(name) {
       activeExternalSheet = name;
       renderExternalSheets();
+    }
+
+    function normalizeSheetRows(rows) {
+      if (!rows) return { header: [], bodyRows: [] };
+      if (Array.isArray(rows)) {
+        if (rows.length === 0) return { header: [], bodyRows: [] };
+        if (Array.isArray(rows[0])) {
+          return { header: rows[0], bodyRows: rows.slice(1) };
+        }
+        if (rows[0] && typeof rows[0] === 'object') {
+          const header = Object.keys(rows[0]);
+          return { header, bodyRows: rows };
+        }
+      } else if (typeof rows === 'object') {
+        if (Array.isArray(rows.headers) && Array.isArray(rows.rows)) {
+          return { header: rows.headers, bodyRows: rows.rows };
+        }
+        if (Array.isArray(rows.header) && Array.isArray(rows.data)) {
+          return { header: rows.header, bodyRows: rows.data };
+        }
+        if (Array.isArray(rows.values) && rows.values.length > 0) {
+          return { header: rows.values[0], bodyRows: rows.values.slice(1) };
+        }
+      }
+      return { header: [], bodyRows: [] };
+    }
+
+    function getSheetRowValue(row, header, colIndex) {
+      if (Array.isArray(row)) return row[colIndex];
+      if (row && typeof row === 'object') {
+        const h = header[colIndex];
+        if (Object.prototype.hasOwnProperty.call(row, h)) return row[h];
+        const targetKey = String(h || '').trim().toLowerCase();
+        const foundKey = Object.keys(row).find(k => String(k).trim().toLowerCase() === targetKey);
+        return foundKey ? row[foundKey] : '';
+      }
+      return '';
+    }
+
+    function isDateInCurrentMonth(val) {
+      if (!val) return false;
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth() + 1;
+      const s = String(val).trim();
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        return d.getFullYear() === y && (d.getMonth() + 1) === m;
+      }
+      const match = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (match) {
+        return Number(match[3]) === y && Number(match[2]) === m;
+      }
+      return false;
+    }
+
+    function getVisitedOutletsThisMonthFromSheet() {
+      const visited = new Set();
+      const sheets = state.externalSheets || {};
+      const sheetNames = Object.keys(sheets).filter(n => /database\s*visit|nilai\s*visit/i.test(n));
+      sheetNames.forEach(name => {
+        const { header, bodyRows } = normalizeSheetRows(sheets[name]);
+        if (header.length === 0) return;
+        const tsIdx = header.findIndex(h => /cap\s*waktu|timestamp|tanggal/i.test(String(h)));
+        const outletIdx = header.findIndex(h => /nama\s*outlet|outlet|lokasi/i.test(String(h)));
+        if (outletIdx === -1) return;
+        bodyRows.forEach(r => {
+          const tsVal = tsIdx !== -1 ? getSheetRowValue(r, header, tsIdx) : '';
+          const outletVal = getSheetRowValue(r, header, outletIdx);
+          if (!outletVal) return;
+          if (tsIdx === -1 || isDateInCurrentMonth(tsVal)) {
+            visited.add(String(outletVal).trim().toLowerCase());
+          }
+        });
+      });
+      return visited;
+    }
+
+    function renderProblemSolvingStats() {
+      const dimasEl = document.getElementById('ps-dimas-count');
+      const candraEl = document.getElementById('ps-candra-count');
+      const badgeEl = document.getElementById('ps-leader-badge');
+      if (!dimasEl || !candraEl || !badgeEl) return;
+
+      let dimasCount = 0;
+      let candraCount = 0;
+      const sheets = state.externalSheets || {};
+      const targetNames = Object.keys(sheets).filter(n => /feedback\s*masalah|database\s*masalah/i.test(n));
+      targetNames.forEach(name => {
+        const { header, bodyRows } = normalizeSheetRows(sheets[name]);
+        if (header.length === 0) return;
+        const tsIdx = header.findIndex(h => /cap\s*waktu|timestamp|tanggal/i.test(String(h)));
+        const emailIdx = header.findIndex(h => /email|alamat\s*email/i.test(String(h)));
+        bodyRows.forEach(r => {
+          const tsVal = tsIdx !== -1 ? getSheetRowValue(r, header, tsIdx) : '';
+          if (tsIdx !== -1 && !isDateInCurrentMonth(tsVal)) return;
+          const rowText = emailIdx !== -1
+            ? String(getSheetRowValue(r, header, emailIdx) || '').toLowerCase()
+            : JSON.stringify(r).toLowerCase();
+          if (rowText.includes('dimasputrasa24')) dimasCount++;
+          if (rowText.includes('ardnac')) candraCount++;
+        });
+      });
+
+      dimasEl.textContent = dimasCount;
+      candraEl.textContent = candraCount;
+
+      if (dimasCount === 0 && candraCount === 0) {
+        badgeEl.innerHTML = '<i class="fa-solid fa-award"></i><span>Belum ada data bulan ini</span>';
+      } else if (dimasCount > candraCount) {
+        badgeEl.innerHTML = `<i class="fa-solid fa-crown"></i><span>Paling Aktif: Dimas (${dimasCount})</span>`;
+      } else if (candraCount > dimasCount) {
+        badgeEl.innerHTML = `<i class="fa-solid fa-crown"></i><span>Paling Aktif: Candra (${candraCount})</span>`;
+      } else {
+        badgeEl.innerHTML = `<i class="fa-solid fa-handshake"></i><span>Seri: Dimas &amp; Candra (${dimasCount})</span>`;
+      }
+    }
+    function isOutletVisited(outlet) {
+      if (outlet.visitedManual) return true;
+      const lower = (outlet.name || '').toLowerCase().trim();
+      const visitedFromSheet = getVisitedOutletsThisMonthFromSheet();
+      if (visitedFromSheet.has(lower)) return true;
+      return state.schedules.some(s => s.status === 'Selesai' && (s.lokasi || '').toLowerCase().trim() === lower);
     }
 
     // --- SCHEDULE CRUD ---
