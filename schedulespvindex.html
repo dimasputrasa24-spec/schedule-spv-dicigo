@@ -82,7 +82,7 @@
       body {
         background: #ffffff !important;
       }
-      header, aside, footer, #login-overlay, #toast, #modal-pdf, #modal-schedule, #modal-reschedule, #modal-onboarding, #modal-settings, #tab-jadwal, #tab-kantor, #tab-onboarding, #tab-wa, #tab-maintenance-sheet, #spv-performance-panel, main > div > div > section:first-child {
+      header, aside, footer, #login-overlay, #toast, #modal-pdf, #modal-schedule, #modal-reschedule, #modal-onboarding, #modal-settings, #tab-jadwal, #tab-kantor, #tab-onboarding, #tab-wa, #tab-maintenance-sheet, #spv-performance-panel, #problem-solving-panel, main > div > div > section:first-child {
         display: none !important;
       }
       #print-report-area {
@@ -741,164 +741,18 @@
             <option value="Candra">Candra Saja</option>
           </select>
         </div>
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-          <button type="button" onclick="closePdfModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 cursor-pointer">Batal</button>
-          <button type="button" onclick="generateAndPrintPDF()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer">
-            <i class="fa-solid fa-print"></i>
-            <span>Cetak / Simpan PDF</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- AREA KHUSUS CETAK PDF -->
-  <div id="print-report-area" class="hidden p-8 text-slate-900 font-sans"></div>
-
-  <!-- MODAL: TAMBAH / EDIT JADWAL -->
-  <div id="modal-schedule" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden fade-in">
-      <div class="bg-tealcorp-dark text-white px-5 py-4 flex items-center justify-between">
-        <h3 id="modal-schedule-title" class="font-bold text-base flex items-center gap-2">
-          <i class="fa-solid fa-calendar-plus text-goldaccent"></i>
-          <span>Tambah Jadwal Kunjungan</span>
-        </h3>
-        <button onclick="closeScheduleModal()" class="text-white/80 hover:text-white cursor-pointer">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-      <form id="form-schedule" onsubmit="saveSchedule(event)" class="p-5 space-y-4">
-        <input type="hidden" id="sched-id">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="space-y-2.5 pt-1 border-t border-slate-100">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal</label>
-            <input type="date" id="sched-tanggal" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            <label for="pdf-done-this-week" class="block text-xs font-bold text-slate-600 mb-1">Apa yang dilakukan minggu ini</label>
+            <textarea id="pdf-done-this-week" rows="2" placeholder="Ringkasan eksekusi & pencapaian minggu ini..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-rose-400/50"></textarea>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">SPV Area</label>
-            <select id="sched-spv" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
-              <option value="Dimas">Dimas</option>
-              <option value="Candra">Candra</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Koridor / Wilayah</label>
-            <input type="text" id="sched-koridor" required placeholder="Contoh: Jakarta / Bekasi" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            <label for="pdf-issue-last-week" class="block text-xs font-bold text-slate-600 mb-1">Kendala minggu kemarin</label>
+            <textarea id="pdf-issue-last-week" rows="2" placeholder="Kendala operasional / teknis yang terjadi minggu kemarin..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-rose-400/50"></textarea>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Status Eksekusi</label>
-            <select id="sched-status" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
-              <option value="Dijadwalkan">Dijadwalkan</option>
-              <option value="Selesai">Selesai</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Outlet / Lokasi</label>
-          <input type="text" id="sched-lokasi" list="outlet-datalist" required placeholder="Pilih atau ketik nama outlet..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
-          <datalist id="outlet-datalist"></datalist>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Agenda / Fokus Kunjungan</label>
-          <input type="text" id="sched-agenda" required placeholder="Contoh: Visit dan refreshment web" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">PIC / Mitra Ditemui</label>
-          <input type="text" id="sched-pic" placeholder="Contoh: Leader Outlet/Crew staff" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
-        </div>
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-          <button type="button" onclick="closeScheduleModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 cursor-pointer">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-tealcorp-dark hover:bg-tealcorp-mid text-white text-sm font-semibold shadow-sm cursor-pointer">Simpan Jadwal</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: RESCHEDULE & KIRIM WA KHUSUS -->
-  <div id="modal-reschedule" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden fade-in">
-      <div class="bg-amber-600 text-white px-5 py-4 flex items-center justify-between">
-        <h3 class="font-bold text-base flex items-center gap-2">
-          <i class="fa-solid fa-calendar-day"></i>
-          <span>Reschedule Kunjungan Outlet</span>
-        </h3>
-        <button onclick="closeRescheduleModal()" class="text-white/80 hover:text-white cursor-pointer">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-      <form id="form-reschedule" onsubmit="saveReschedule(event)" class="p-5 space-y-3.5">
-        <input type="hidden" id="resch-id">
-        <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">
-          <div class="font-bold">Jadwal Sebelumnya:</div>
-          <div id="resch-old-info" class="mt-0.5">-</div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Baru</label>
-            <input type="date" id="resch-tanggal" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/50">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">SPV Area</label>
-            <select id="resch-spv" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/50">
-              <option value="Dimas">Dimas</option>
-              <option value="Candra">Candra</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Ganti ke Outlet / Lokasi Baru</label>
-          <input type="text" id="resch-lokasi" list="outlet-datalist" required placeholder="Pilih atau ketik outlet baru..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/50">
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Koridor / Wilayah Baru</label>
-          <input type="text" id="resch-koridor" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/50">
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Agenda / Alasan Reschedule</label>
-          <input type="text" id="resch-agenda" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/50">
-        </div>
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-          <button type="button" onclick="closeRescheduleModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 cursor-pointer">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer">
-            <i class="fa-solid fa-paper-plane"></i>
-            <span>Simpan &amp; Kirim WA</span>
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: TAMBAH / EDIT ON BOARDING -->
-  <div id="modal-onboarding" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden fade-in">
-      <div class="bg-tealcorp-dark text-white px-5 py-4 flex items-center justify-between">
-        <h3 id="modal-ob-title" class="font-bold text-base flex items-center gap-2">
-          <i class="fa-solid fa-store text-goldaccent"></i>
-          <span>Tambah Outlet Grand Opening</span>
-        </h3>
-        <button onclick="closeOnboardingModal()" class="text-white/80 hover:text-white cursor-pointer">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-      <form id="form-onboarding" onsubmit="saveOnboarding(event)" class="p-5 space-y-4">
-        <input type="hidden" id="ob-id">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Outlet Baru</label>
-          <input type="text" id="ob-outlet" required placeholder="Contoh: Dicigo Setia Darma" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">SPV Area</label>
-            <select id="ob-spv" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
-              <option value="Dimas">Dimas</option>
-              <option value="Candra">Candra</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Grand Opening</label>
-            <input type="date" id="ob-tanggal" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealcorp-light/50 focus:border-tealcorp-mid">
+            <label for="pdf-plan-next-week" class="block text-xs font-bold text-slate-600 mb-1">Apa yang dilakukan minggu besok</label>
+            <textarea id="pdf-plan-next-week" rows="2" placeholder="Rencana prioritas & tindak lanjut minggu depan..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-rose-400/50"></textarea>
           </div>
         </div>
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
@@ -1019,6 +873,11 @@
       tugasKantor: {
         Dimas: 'Cek & rekap laporan harian outlet\nUpdate evaluasi & monitoring website outlet luar Jabodetabek',
         Candra: 'Cek & rekap laporan harian outlet\nKoordinasi kesiapan outlet baru bersama tim'
+      },
+      laporanCatatan: {
+        dilakukanMingguIni: '',
+        kendalaMingguKemarin: '',
+        dilakukanMingguBesok: ''
       },
       externalSheets: {},
       sheetTabs: [],
@@ -1251,6 +1110,7 @@
         if (Array.isArray(s.outlets)) state.outlets = s.outlets;
         if (s.tugasMingguIni) state.tugasMingguIni = Object.assign({}, state.tugasMingguIni, s.tugasMingguIni);
         if (s.tugasKantor) state.tugasKantor = Object.assign({}, state.tugasKantor, s.tugasKantor);
+        if (s.laporanCatatan) state.laporanCatatan = Object.assign({}, DEFAULT_STATE.laporanCatatan, s.laporanCatatan);
         if (s.externalSheets && typeof s.externalSheets === 'object') state.externalSheets = s.externalSheets;
         if (Array.isArray(s.sheetTabs)) state.sheetTabs = s.sheetTabs;
         try {
@@ -2223,6 +2083,10 @@
       start.setDate(now.getDate() - 6);
       document.getElementById('pdf-start-date').value = start.toISOString().slice(0, 10);
       document.getElementById('pdf-end-date').value = now.toISOString().slice(0, 10);
+      const catatan = Object.assign({}, DEFAULT_STATE.laporanCatatan, (state && state.laporanCatatan) || {});
+      document.getElementById('pdf-done-this-week').value = catatan.dilakukanMingguIni || '';
+      document.getElementById('pdf-issue-last-week').value = catatan.kendalaMingguKemarin || '';
+      document.getElementById('pdf-plan-next-week').value = catatan.dilakukanMingguBesok || '';
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
@@ -2253,41 +2117,265 @@
       const startDate = document.getElementById('pdf-start-date').value;
       const endDate = document.getElementById('pdf-end-date').value;
       const monthVal = document.getElementById('pdf-month').value;
+      const doneThisWeek = (document.getElementById('pdf-done-this-week').value || '').trim();
+      const issueLastWeek = (document.getElementById('pdf-issue-last-week').value || '').trim();
+      const planNextWeek = (document.getElementById('pdf-plan-next-week').value || '').trim();
 
-      const filtered = state.schedules.filter(s => {
-        if (spvFilter !== 'Semua' && s.spv !== spvFilter) return false;
-        if (activePdfType === 'mingguan' && (s.tanggal < startDate || s.tanggal > endDate)) return false;
-        if (activePdfType === 'bulanan' && !(s.tanggal || '').startsWith(monthVal)) return false;
+      state.laporanCatatan = {
+        dilakukanMingguIni: doneThisWeek,
+        kendalaMingguKemarin: issueLastWeek,
+        dilakukanMingguBesok: planNextWeek
+      };
+      saveState();
+
+      const inPeriod = (isoDate) => {
+        if (activePdfType === 'semua') return true;
+        if (!isoDate) return false;
+        if (activePdfType === 'bulanan') {
+          return !monthVal || isoDate.slice(0, 7) === monthVal;
+        }
+        if (startDate && isoDate < startDate) return false;
+        if (endDate && isoDate > endDate) return false;
         return true;
+      };
+
+      const filteredSchedules = (state.schedules || []).filter(s => {
+        if (spvFilter !== 'Semua' && s.spv !== spvFilter) return false;
+        return inPeriod(s.tanggal);
       }).sort((a, b) => (a.tanggal || '').localeCompare(b.tanggal || ''));
+
+      const filteredOnboarding = (state.onboarding || []).filter(ob => {
+        if (spvFilter !== 'Semua' && ob.spv !== spvFilter) return false;
+        return inPeriod(ob.tanggal);
+      }).sort((a, b) => (a.tanggal || '').localeCompare(b.tanggal || ''));
+
+      const outletsList = (state.outlets || []).filter(o => spvFilter === 'Semua' || o.spv === spvFilter);
+      const visitedOutletsCount = outletsList.filter(o => isOutletVisited(o)).length;
+
+      const totalSched = filteredSchedules.length;
+      const doneSched = filteredSchedules.filter(s => s.status === 'Selesai').length;
+      const pctSched = totalSched > 0 ? Math.round((doneSched / totalSched) * 100) : 0;
+
+      const spvTargets = spvFilter === 'Semua' ? ['Dimas', 'Candra'] : [spvFilter];
+      const spvSummaryRows = spvTargets.map(spv => {
+        const mine = filteredSchedules.filter(s => s.spv === spv);
+        const done = mine.filter(s => s.status === 'Selesai').length;
+        const pct = mine.length > 0 ? Math.round((done / mine.length) * 100) : 0;
+        const outletCount = (state.outlets || []).filter(o => o.spv === spv).length;
+        const kantorCount = mine.filter(s => /kantor|ho/i.test(`${s.koridor || ''} ${s.lokasi || ''}`)).length;
+        return `
+          <tr>
+            <td class="border border-slate-300 p-2 font-semibold">${spv}</td>
+            <td class="border border-slate-300 p-2 text-center">${mine.length}</td>
+            <td class="border border-slate-300 p-2 text-center">${done}</td>
+            <td class="border border-slate-300 p-2 text-center">${pct}%</td>
+            <td class="border border-slate-300 p-2 text-center">${outletCount}</td>
+            <td class="border border-slate-300 p-2 text-center">${kantorCount}</td>
+          </tr>`;
+      }).join('');
+
+      // Hitung penyelesaian masalah berdasarkan email di Sheet (sesuai periode jika ada tanggal)
+      let dimasPs = 0;
+      let candraPs = 0;
+      const extSheets = state.externalSheets || {};
+      const problemSheetNames = Object.keys(extSheets).filter(n => /feedback\s*masalah|database\s*masalah/i.test(n));
+      problemSheetNames.forEach(name => {
+        const { header, bodyRows } = normalizeSheetRows(extSheets[name]);
+        if (!header.length) return;
+        const tsIdx = header.findIndex(h => /cap\s*waktu|timestamp|tanggal/i.test(String(h)));
+        const emailIdx = header.findIndex(h => /email|alamat\s*email/i.test(String(h)));
+        bodyRows.forEach(r => {
+          const tsVal = tsIdx !== -1 ? getSheetRowValue(r, header, tsIdx) : '';
+          if (tsIdx !== -1 && activePdfType !== 'semua') {
+            const d = new Date(String(tsVal || '').trim());
+            const iso = !isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : '';
+            if (iso && !inPeriod(iso)) return;
+          }
+          const txt = emailIdx !== -1
+            ? String(getSheetRowValue(r, header, emailIdx) || '').toLowerCase()
+            : JSON.stringify(r).toLowerCase();
+          if (txt.includes('dimasputrasa24')) dimasPs++;
+          if (txt.includes('ardnac')) candraPs++;
+        });
+      });
+
+      const kantorHtml = spvTargets.map(spv => {
+        const lines = ((state.tugasKantor && state.tugasKantor[spv]) || '')
+          .split('\n').map(x => x.trim()).filter(Boolean);
+        return `
+          <div class="border border-slate-300 rounded p-2.5">
+            <div class="font-bold text-xs mb-1">Tugas Kantor / HO — ${spv}</div>
+            ${lines.length
+              ? `<ul class="list-disc pl-4 text-[11px] space-y-0.5">${lines.map(l => `<li>${l}</li>`).join('')}</ul>`
+              : '<div class="text-[11px] text-slate-500">- Belum ada tugas</div>'}
+          </div>`;
+      }).join('');
+
+      const extSectionsHtml = Object.keys(extSheets).map(sheetName => {
+        const { header, bodyRows } = normalizeSheetRows(extSheets[sheetName]);
+        if (!header.length) return '';
+        const tsIdx = header.findIndex(h => /cap\s*waktu|timestamp|tanggal/i.test(String(h)));
+        const filteredRows = bodyRows.filter(r => {
+          if (tsIdx === -1 || activePdfType === 'semua') return true;
+          const rawTs = String(getSheetRowValue(r, header, tsIdx) || '').trim();
+          const d = new Date(rawTs);
+          if (isNaN(d.getTime())) return true;
+          const iso = d.toISOString().slice(0, 10);
+          return inPeriod(iso);
+        }).slice(0, 25);
+
+        const cols = header.slice(0, 7);
+        const ths = cols.map(h => `<th class="border border-slate-300 p-1.5 text-left bg-slate-100">${h || '-'}</th>`).join('');
+        const trs = filteredRows.map(r => {
+          const tds = cols.map((_, i) => {
+            const origIdx = header.indexOf(cols[i]);
+            const v = getSheetRowValue(r, header, origIdx !== -1 ? origIdx : i);
+            return `<td class="border border-slate-300 p-1.5">${v === null || v === undefined || String(v).trim() === '' ? '-' : String(v)}</td>`;
+          }).join('');
+          return `<tr>${tds}</tr>`;
+        }).join('');
+
+        return `
+          <div class="mt-4">
+            <h3 class="text-xs font-bold uppercase mb-1.5">Sheet ${sheetName} (${filteredRows.length} baris ditampilkan)</h3>
+            <table class="w-full text-[10px] border-collapse border border-slate-300">
+              <thead><tr>${ths}</tr></thead>
+              <tbody>${trs || `<tr><td colspan="${cols.length}" class="border border-slate-300 p-2 text-center">Tidak ada data pada periode ini.</td></tr>`}</tbody>
+            </table>
+          </div>`;
+      }).join('');
+
+      const periodeLabel = activePdfType === 'mingguan'
+        ? `MINGGUAN (${startDate || '-'} s/d ${endDate || '-'})`
+        : activePdfType === 'bulanan'
+          ? `BULANAN (${monthVal || '-'})`
+          : 'SEMUA DATA';
 
       const printArea = document.getElementById('print-report-area');
       printArea.innerHTML = `
         <div class="border-b-2 border-slate-800 pb-3 mb-4">
-          <h1 class="text-xl font-bold">LAPORAN JADWAL KUNJUNGAN SPV AREA — DICIGO</h1>
-          <p class="text-xs text-slate-600">Periode: ${activePdfType.toUpperCase()} | SPV: ${spvFilter} | Dicetak: ${new Date().toLocaleDateString('id-ID')}</p>
+          <h1 class="text-lg font-bold">LAPORAN LENGKAP OPERASIONAL SPV AREA — DICIGO</h1>
+          <p class="text-xs text-slate-600">Wilayah: ${(state.settings && state.settings.wilayah) || '-'} | Periode: ${periodeLabel} | SPV: ${spvFilter} | Dicetak: ${new Date().toLocaleDateString('id-ID')}</p>
         </div>
-        <table class="w-full text-xs border-collapse border border-slate-300">
+
+        <div class="grid grid-cols-4 gap-2 mb-4 text-xs">
+          <div class="border border-slate-300 p-2"><div class="text-[10px] text-slate-500">Jadwal Periode</div><div class="text-base font-bold">${totalSched}</div></div>
+          <div class="border border-slate-300 p-2"><div class="text-[10px] text-slate-500">Selesai</div><div class="text-base font-bold">${doneSched} (${pctSched}%)</div></div>
+          <div class="border border-slate-300 p-2"><div class="text-[10px] text-slate-500">Outlet Dikunjungi</div><div class="text-base font-bold">${visitedOutletsCount}/${outletsList.length}</div></div>
+          <div class="border border-slate-300 p-2"><div class="text-[10px] text-slate-500">On Boarding GO</div><div class="text-base font-bold">${filteredOnboarding.length}</div></div>
+        </div>
+
+        <h2 class="text-xs font-bold uppercase mb-1.5">1. Ringkasan Performa SPV</h2>
+        <table class="w-full text-[11px] border-collapse border border-slate-300 mb-4">
           <thead>
             <tr class="bg-slate-100">
-              <th class="border border-slate-300 p-2 text-left">Tanggal</th>
-              <th class="border border-slate-300 p-2 text-left">SPV</th>
-              <th class="border border-slate-300 p-2 text-left">Lokasi</th>
-              <th class="border border-slate-300 p-2 text-left">Agenda</th>
-              <th class="border border-slate-300 p-2 text-left">Status</th>
+              <th class="border border-slate-300 p-1.5 text-left">SPV</th>
+              <th class="border border-slate-300 p-1.5 text-center">Jadwal</th>
+              <th class="border border-slate-300 p-1.5 text-center">Selesai</th>
+              <th class="border border-slate-300 p-1.5 text-center">%</th>
+              <th class="border border-slate-300 p-1.5 text-center">Outlet</th>
+              <th class="border border-slate-300 p-1.5 text-center">Kantor/HO</th>
+            </tr>
+          </thead>
+          <tbody>${spvSummaryRows}</tbody>
+        </table>
+
+        <div class="border border-slate-300 rounded p-2.5 mb-4 text-xs">
+          <div class="font-bold mb-1">2. Penyelesaian Masalah (Berdasarkan Email di Sheet)</div>
+          <div>Dimas (<code>dimasputrasa24</code>): <strong>${dimasPs}</strong> | Candra (<code>ardnac</code>): <strong>${candraPs}</strong></div>
+        </div>
+
+        <div class="border border-slate-300 rounded p-2.5 mb-4 text-xs space-y-2">
+          <div class="font-bold uppercase">Ringkasan Evaluasi Mingguan</div>
+          <div>
+            <div class="font-semibold text-slate-800">• Apa yang dilakukan minggu ini</div>
+            <div class="whitespace-pre-line text-slate-700 pl-3">${doneThisWeek || '-'}</div>
+          </div>
+          <div>
+            <div class="font-semibold text-slate-800">• Kendala minggu kemarin</div>
+            <div class="whitespace-pre-line text-slate-700 pl-3">${issueLastWeek || '-'}</div>
+          </div>
+          <div>
+            <div class="font-semibold text-slate-800">• Apa yang dilakukan minggu besok</div>
+            <div class="whitespace-pre-line text-slate-700 pl-3">${planNextWeek || '-'}</div>
+          </div>
+        </div>
+
+        <h2 class="text-xs font-bold uppercase mb-1.5">3. Jadwal Kunjungan Sesuai Periode</h2>
+        <table class="w-full text-[11px] border-collapse border border-slate-300 mb-4">
+          <thead>
+            <tr class="bg-slate-100">
+              <th class="border border-slate-300 p-1.5 text-left">Tanggal</th>
+              <th class="border border-slate-300 p-1.5 text-left">SPV</th>
+              <th class="border border-slate-300 p-1.5 text-left">Koridor</th>
+              <th class="border border-slate-300 p-1.5 text-left">Lokasi</th>
+              <th class="border border-slate-300 p-1.5 text-left">Agenda</th>
+              <th class="border border-slate-300 p-1.5 text-left">PIC</th>
+              <th class="border border-slate-300 p-1.5 text-left">Status</th>
             </tr>
           </thead>
           <tbody>
-            ${filtered.map(s => `
+            ${filteredSchedules.map(s => `
               <tr>
-                <td class="border border-slate-300 p-2">${s.tanggal}</td>
-                <td class="border border-slate-300 p-2">${s.spv}</td>
-                <td class="border border-slate-300 p-2">${s.lokasi}</td>
-                <td class="border border-slate-300 p-2">${s.agenda}</td>
-                <td class="border border-slate-300 p-2">${s.status}</td>
-              </tr>`).join('') || '<tr><td colspan="5" class="border border-slate-300 p-4 text-center">Tidak ada data pada periode ini.</td></tr>'}
+                <td class="border border-slate-300 p-1.5">${s.tanggal}</td>
+                <td class="border border-slate-300 p-1.5">${s.spv}</td>
+                <td class="border border-slate-300 p-1.5">${s.koridor || '-'}</td>
+                <td class="border border-slate-300 p-1.5">${s.lokasi}</td>
+                <td class="border border-slate-300 p-1.5">${s.agenda}</td>
+                <td class="border border-slate-300 p-1.5">${s.pic || '-'}</td>
+                <td class="border border-slate-300 p-1.5">${s.status}</td>
+              </tr>`).join('') || '<tr><td colspan="7" class="border border-slate-300 p-3 text-center">Tidak ada jadwal pada periode ini.</td></tr>'}
           </tbody>
-        </table>`;
+        </table>
+
+        <h2 class="text-xs font-bold uppercase mb-1.5">4. Tugas Kantor / HO</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">${kantorHtml}</div>
+
+        <h2 class="text-xs font-bold uppercase mb-1.5">5. On Boarding Grand Opening (Periode)</h2>
+        <table class="w-full text-[11px] border-collapse border border-slate-300 mb-4">
+          <thead>
+            <tr class="bg-slate-100">
+              <th class="border border-slate-300 p-1.5 text-left">Tanggal GO</th>
+              <th class="border border-slate-300 p-1.5 text-left">Outlet</th>
+              <th class="border border-slate-300 p-1.5 text-left">SPV</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filteredOnboarding.map(ob => `
+              <tr>
+                <td class="border border-slate-300 p-1.5">${ob.tanggal}</td>
+                <td class="border border-slate-300 p-1.5">${ob.outlet}</td>
+                <td class="border border-slate-300 p-1.5">${ob.spv}</td>
+              </tr>`).join('') || '<tr><td colspan="3" class="border border-slate-300 p-3 text-center">Tidak ada agenda On Boarding pada periode ini.</td></tr>'}
+          </tbody>
+        </table>
+
+        <h2 class="text-xs font-bold uppercase mb-1.5">6. Daftar Outlet (${outletsList.length})</h2>
+        <table class="w-full text-[10px] border-collapse border border-slate-300 mb-4">
+          <thead>
+            <tr class="bg-slate-100">
+              <th class="border border-slate-300 p-1 text-center w-10">No</th>
+              <th class="border border-slate-300 p-1 text-left">Area</th>
+              <th class="border border-slate-300 p-1 text-left">Nama Outlet</th>
+              <th class="border border-slate-300 p-1 text-left">SPV</th>
+              <th class="border border-slate-300 p-1 text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${outletsList.map((o, idx) => `
+              <tr>
+                <td class="border border-slate-300 p-1 text-center">${idx + 1}</td>
+                <td class="border border-slate-300 p-1">${o.area}</td>
+                <td class="border border-slate-300 p-1">${o.name}</td>
+                <td class="border border-slate-300 p-1">${o.spv}</td>
+                <td class="border border-slate-300 p-1 text-center">${isOutletVisited(o) ? 'Sudah' : 'Belum'}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+
+        <h2 class="text-xs font-bold uppercase mb-1">7. Data Sheet Maintenance (Sesuai Periode)</h2>
+        ${extSectionsHtml || '<div class="text-xs text-slate-500">Belum ada data sheet eksternal.</div>'}
+      `;
       closePdfModal();
       window.print();
     }
