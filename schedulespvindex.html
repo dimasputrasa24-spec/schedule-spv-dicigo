@@ -1578,10 +1578,10 @@
       } else if (typeof rows === 'object') {
         if (Array.isArray(rows.headers) && Array.isArray(rows.rows)) {
           header = rows.headers;
-          bodyRows = rows.rows;
+          bodyRows = rows.rows.map(r => Array.isArray(r) ? r : header.map(k => r[k]));
         } else if (Array.isArray(rows.header) && Array.isArray(rows.data)) {
           header = rows.header;
-          bodyRows = rows.data;
+          bodyRows = rows.data.map(r => Array.isArray(r) ? r : header.map(k => r[k]));
         } else if (Array.isArray(rows.values) && rows.values.length > 0) {
           header = rows.values[0];
           bodyRows = rows.values.slice(1);
@@ -1601,7 +1601,10 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
-            ${bodyRows.map(r => `<tr class="hover:bg-slate-50/70">${header.map((_, i) => `<td class="py-2 px-3 text-slate-700 whitespace-nowrap">${r && r[i] !== undefined && r[i] !== null && r[i] !== '' ? r[i] : '-'}</td>`).join('')}</tr>`).join('')}
+            ${bodyRows.map(r => `<tr class="hover:bg-slate-50/70">${header.map((h, i) => {
+              const val = Array.isArray(r) ? r[i] : (r ? r[h] : '');
+              return `<td class="py-2 px-3 text-slate-700 whitespace-nowrap">${val !== undefined && val !== null && val !== '' ? val : '-'}</td>`;
+            }).join('')}</tr>`).join('')}
           </tbody>
         </table>`;
     }
