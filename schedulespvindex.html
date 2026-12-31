@@ -1554,21 +1554,54 @@
       }).join('');
 
       const rows = state.externalSheets[activeExternalSheet];
-      if (!Array.isArray(rows) || rows.length === 0) {
+      if (!rows) {
         contentEl.innerHTML = '<div class="p-6 text-center text-sm text-slate-400">Tab ini kosong.</div>';
         return;
       }
-      const header = rows[0];
-      const bodyRows = rows.slice(1);
+
+      // Normalisasi berbagai format dari Apps Script (array 2D, {headers, rows}, atau array of objects)
+      let header = [];
+      let bodyRows = [];
+
+      if (Array.isArray(rows)) {
+        if (rows.length === 0) {
+          contentEl.innerHTML = '<div class="p-6 text-center text-sm text-slate-400">Tab ini kosong.</div>';
+          return;
+        }
+        if (Array.isArray(rows[0])) {
+          header = rows[0];
+          bodyRows = rows.slice(1);
+        } else if (rows[0] && typeof rows[0] === 'object') {
+          header = Object.keys(rows[0]);
+          bodyRows = rows.map(obj => header.map(k => obj[k]));
+        }
+      } else if (typeof rows === 'object') {
+        if (Array.isArray(rows.headers) && Array.isArray(rows.rows)) {
+          header = rows.headers;
+          bodyRows = rows.rows;
+        } else if (Array.isArray(rows.header) && Array.isArray(rows.data)) {
+          header = rows.header;
+          bodyRows = rows.data;
+        } else if (Array.isArray(rows.values) && rows.values.length > 0) {
+          header = rows.values[0];
+          bodyRows = rows.values.slice(1);
+        }
+      }
+
+      if (header.length === 0) {
+        contentEl.innerHTML = '<div class="p-6 text-center text-sm text-slate-400">Tab ini kosong atau format tidak dikenali.</div>';
+        return;
+      }
+
       contentEl.innerHTML = `
         <table class="w-full text-left border-collapse text-xs">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200">
-              ${header.map(h => `<th class="py-2.5 px-3 font-bold text-slate-600 whitespace-nowrap">${h || '-'}</th>`).join('')}
+              ${header.map(h => `<th class="py-2.5 px-3 font-bold text-slate-600 whitespace-nowrap">${h !== undefined && h !== null && h !== '' ? h : '-'}</th>`).join('')}
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
-            ${bodyRows.map(r => `<tr class="hover:bg-slate-50/70">${header.map((_, i) => `<td class="py-2 px-3 text-slate-700 whitespace-nowrap">${r[i] !== undefined && r[i] !== '' ? r[i] : '-'}</td>`).join('')}</tr>`).join('')}
+            ${bodyRows.map(r => `<tr class="hover:bg-slate-50/70">${header.map((_, i) => `<td class="py-2 px-3 text-slate-700 whitespace-nowrap">${r && r[i] !== undefined && r[i] !== null && r[i] !== '' ? r[i] : '-'}</td>`).join('')}</tr>`).join('')}
           </tbody>
         </table>`;
     }
